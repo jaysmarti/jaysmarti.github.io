@@ -1,9 +1,8 @@
 // Cloudflare Workers static site: serves only the files cf_build.sh copies into dist/.
+// "name" must match the Worker's name in the Cloudflare dashboard.
 {
-  "name": "jaysmarti",
+  "name": "jaysmarti-github-io",
   "compatibility_date": "2026-12-01",
-  "assets": {
-    "directory": "./dist",
-    "not_found_handling": "404-page"
-  }
+  "build": { "command": "sh cf_build.sh" },
+  "assets": { "directory": "./dist" }
 }
