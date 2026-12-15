@@ -5,11 +5,13 @@
 
 Needs a GoatCounter API key in the user env var GOATCOUNTER_TOKEN
 (GoatCounter -> Settings -> API -> New API key, tick "Read statistics").
-The key is never printed.
+Optional: CLARITY_TOKEN (Clarity -> Settings -> Data Export) adds a Clarity section.
+Clarity allows 10 calls a day and only covers the last 3 days, so its answer is
+cached for an hour. Keys are never printed.
 """
 import argparse, datetime as dt, json, os, re, sys, time
 from pathlib import Path
-import requests
+import requests, tempfile
 
 SITE = "https://jaysmarti.goatcounter.com/api/v0"
 HERE = Path(__file__).parent
@@ -157,7 +159,44 @@ def main():
                 merged[nm] = merged.get(nm, 0) + r["count"]
             for nm, n in sorted(merged.items(), key=lambda x: -x[1]):
                 print(line(n, nm))
+    clarity_report()
     print("\nSales: Amazon Associates -> Reports (tag jaysmartibio-20). This only counts clicks.\n")
+
+
+def clarity_report():
+    tok = os.environ.get("CLARITY_TOKEN")
+    if not tok:
+        return
+    cache = Path(tempfile.gettempdir()) / "jaysmarti_clarity.json"
+    if cache.exists() and time.time() - cache.stat().st_mtime < 3600:
+        data = json.loads(cache.read_text(encoding="utf-8"))
+    else:
+        r = requests.get("https://www.clarity.ms/export-data/api/v1/project-live-insights",
+                         params={"numOfDays": 3}, headers={"Authorization": f"Bearer {tok}"}, timeout=30)
+        if r.status_code == 429:
+            print("\nClarity: daily limit reached (10 a day), try tomorrow."); return
+        if r.status_code != 200:
+            print(f"\nClarity: error {r.status_code}"); return
+        data = r.json()
+        cache.write_text(json.dumps(data), encoding="utf-8")
+    m = {x["metricName"]: (x.get("information") or [{}]) for x in data}
+    first = lambda k: m.get(k, [{}])[0] if m.get(k) else {}
+    t, eng, sc = first("Traffic"), first("EngagementTime"), first("ScrollDepth")
+    print("\nMicrosoft Clarity (last 3 days)  -  recordings and heatmaps: clarity.microsoft.com")
+    n = t.get("totalSessionCount") or 0
+    if not n:
+        print("  no visits processed yet (Clarity takes up to 2 hours)"); return
+    print(f"  Visits: {n}  from {t.get('distinctUserCount') or 0} different people"
+          + (f"  ({t['totalBotSessionCount']} bot visits left out)" if t.get("totalBotSessionCount") else ""))
+    secs = lambda v: f"{int(float(v)) // 60} min {int(float(v)) % 60} s" if v not in (None, "") else "?"
+    print(f"  Time on page: {secs(eng.get('totalTime'))} on average, actively using it {secs(eng.get('activeTime'))}")
+    if sc.get("averageScrollDepth") is not None:
+        print(f"  Scrolled down: {float(sc['averageScrollDepth']):.0f}% of the page on average")
+    for key, label in (("RageClickCount", "angry repeated taps"), ("DeadClickCount", "taps on something that did nothing"),
+                       ("QuickbackClick", "left a link and came straight back")):
+        pct = first(key).get("sessionsWithMetricPercentage") or 0
+        if pct:
+            print(f"  {float(pct):.0f}% of visits had {label}")
 
 
 if __name__ == "__main__":
