@@ -18,6 +18,8 @@ HERE = Path(__file__).parent
 NAMES = {p["video"]: p["name"] for p in json.loads((HERE / "products.json").read_text(encoding="utf-8")) if p.get("video")}
 
 REF_NAMES = [
+    (r"^ig$|instagram bio", "Instagram"), (r"^tt$|tiktok bio", "TikTok"), (r"^yt$|youtube channel", "YouTube"),
+    (r"^fb$", "Facebook"),
     (r"instagram|^ig$", "Instagram"), (r"tiktok", "TikTok"), (r"youtube|youtu\.be", "YouTube"),
     (r"facebook|fb\.com|^m\.facebook", "Facebook"), (r"google", "Google search"), (r"bing", "Bing search"),
     (r"amazon", "Amazon"), (r"t\.co$|twitter|x\.com", "X / Twitter"), (r"linkedin|lnkd", "LinkedIn"),
@@ -41,14 +43,19 @@ def get(path, **params):
 
 
 def all_rows(path, key, **params):
-    rows, offset = [], 0
+    """Fetch every row. stats/hits pages with exclude_paths, the other lists with offset."""
+    rows = []
     while True:
-        d = get(path, limit=100, offset=offset, **params) if offset else get(path, limit=100, **params)
+        extra = {}
+        if rows and path == "stats/hits":
+            extra["exclude_paths"] = ",".join(str(r["path_id"]) for r in rows)
+        elif rows:
+            extra["offset"] = len(rows)
+        d = get(path, **params, **extra)
         batch = d.get(key) or []
         rows += batch
         if not d.get("more") or not batch:
             return rows
-        offset += len(batch)
 
 
 def source_name(raw):
@@ -85,7 +92,9 @@ def main():
     a = ap.parse_args()
     end = dt.date.today()
     start = end - dt.timedelta(days=a.days - 1)
-    span = dict(start=start.isoformat(), end=end.isoformat())
+    # Full timestamps: a bare end date means midnight, which would drop today.
+    span = dict(start=f"{start.isoformat()}T00:00:00Z",
+                end=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
 
     hits = all_rows("stats/hits", "hits", **span)
     pages = [h for h in hits if not h.get("event")]
@@ -111,8 +120,10 @@ def main():
     print(f"Clicks that went to Amazon:    {total_buy}{rate}")
     print(f"Videos watched with sound:     {sum(plays.values())}")
 
+    # Sources, devices and countries: count page visits only, not button clicks.
+    only_visits = dict(span, include_paths=",".join(str(h["path_id"]) for h in pages)) if pages else span
     srcs = {}
-    for r in all_rows("stats/toprefs", "stats", **span):
+    for r in all_rows("stats/toprefs", "stats", **only_visits):
         nm = source_name(r.get("name"))
         srcs[nm] = srcs.get(nm, 0) + r.get("count", 0)
     if srcs:
@@ -135,11 +146,17 @@ def main():
         print("  none yet")
 
     for path, title in (("stats/sizes", "Phone or computer"), ("stats/locations", "Countries")):
-        rows = sorted(get(path, **span).get("stats") or [], key=lambda r: -r.get("count", 0))[:5]
+        rows = sorted(get(path, **only_visits).get("stats") or [], key=lambda r: -r.get("count", 0))[:5]
+        rows = [r for r in rows if r.get("count")]
         if rows:
             print(f"\n{title}")
+            merged = {}
             for r in rows:
-                print(line(r.get("count", 0), r.get("name") or "unknown"))
+                nm = r.get("name") or r.get("id") or "unknown"
+                nm = {"phone": "Phone", "tablet": "Tablet", "desktop": "Computer", "desktophd": "Computer"}.get(nm.lower(), nm)
+                merged[nm] = merged.get(nm, 0) + r["count"]
+            for nm, n in sorted(merged.items(), key=lambda x: -x[1]):
+                print(line(n, nm))
     print("\nSales: Amazon Associates -> Reports (tag jaysmartibio-20). This only counts clicks.\n")
 
 
