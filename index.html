@@ -54,6 +54,7 @@
           background: rgba(0, 0, 0, .55); }
   .play::after { content: ""; position: absolute; left: 21px; top: 16px; border-style: solid; border-width: 11px 0 11px 18px;
                  border-color: transparent transparent transparent #fff; }
+  .thumb.live .play, .thumb.live .pin { display: none; }
   .thumb:hover .play { background: rgba(200, 0, 0, .85); }
   .pin { position: absolute; left: 8px; top: 8px; background: rgba(255, 255, 255, .92); color: #2b241e; font-size: .72rem;
          font-weight: 700; padding: 3px 8px; border-radius: 999px; }
@@ -518,19 +519,64 @@
   As an Amazon Associate I earn from qualifying purchases.
 </footer>
 <script>
-  // Play the video in place when the picture is tapped (youtube-nocookie, loaded only on tap).
-  document.querySelectorAll('.thumb').forEach(function (b) {
-    b.addEventListener('click', function () {
-      if (b.querySelector('iframe')) return;
-      var f = document.createElement('iframe');
-      f.src = 'https://www.youtube-nocookie.com/embed/' + b.dataset.v + '?autoplay=1&rel=0';
-      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      f.title = b.getAttribute('aria-label');
-      f.referrerPolicy = 'strict-origin-when-cross-origin';  // YouTube needs the page origin, else Error 153
-      b.appendChild(f);
-      if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'play-' + b.dataset.v, event: true });
+  // Videos. Preview = muted autoplay (hover on a computer, middle-of-screen card on a phone).
+  // Tap/click = full player with sound. Only one video plays at a time.
+  var YT = 'https://www.youtube-nocookie.com/embed/', current = null;
+  function stop(b) {
+    var f = b && b.querySelector('iframe');
+    if (f) f.remove();
+    if (b) b.classList.remove('live');
+    if (current === b) current = null;
+  }
+  function start(b, full) {
+    if (current && current !== b) stop(current);
+    var old = b.querySelector('iframe');
+    if (old && (old.dataset.full === '1' || !full)) return;       // already playing in that mode
+    if (old) old.remove();
+    var v = b.dataset.v, f = document.createElement('iframe');
+    f.src = YT + v + (full ? '?autoplay=1&rel=0&playsinline=1'
+                           : '?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=' + v + '&rel=0&modestbranding=1');
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.referrerPolicy = 'strict-origin-when-cross-origin';  // YouTube needs the page origin, else Error 153
+    f.title = b.getAttribute('aria-label');
+    f.dataset.full = full ? '1' : '0';
+    if (!full) f.style.pointerEvents = 'none';            // so a tap on a preview reaches the button
+    b.appendChild(f); b.classList.add('live'); current = b;
+    if (full && window.goatcounter && goatcounter.count) goatcounter.count({ path: 'play-' + v, event: true });
+  }
+  var thumbs = document.querySelectorAll('.thumb');
+  thumbs.forEach(function (b) { b.addEventListener('click', function () { start(b, true); }); });
+
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    // Computer: preview after resting the mouse 350 ms on a picture, stop when it leaves (unless playing with sound).
+    thumbs.forEach(function (b) {
+      var timer;
+      b.addEventListener('mouseenter', function () { timer = setTimeout(function () { start(b, false); }, 350); });
+      b.addEventListener('mouseleave', function () {
+        clearTimeout(timer);
+        var f = b.querySelector('iframe');
+        if (f && f.dataset.full !== '1') stop(b);
+      });
     });
-  });
+  } else if ('IntersectionObserver' in window) {
+    // Phone/tablet: the card crossing the middle band of the screen previews; wait until scrolling settles.
+    var mid = null, settle;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) mid = e.target;
+        else if (mid === e.target) mid = null;
+      });
+      clearTimeout(settle);
+      settle = setTimeout(function () {
+        if (current && current !== mid) {
+          var f = current.querySelector('iframe');
+          if (!f || f.dataset.full !== '1' || !mid) stop(current);
+        }
+        if (mid && mid.offsetParent !== null) start(mid, false);
+      }, 450);
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    thumbs.forEach(function (b) { io.observe(b); });
+  }
   // Category chips + search.
   var cat = 'all', q = document.getElementById('q'), cards = document.querySelectorAll('.card');
   function apply() {
