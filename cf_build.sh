@@ -1,0 +1,6 @@
+#!/bin/sh
+# Cloudflare Pages build: copy only the public files into dist/ (scripts, product data and notes stay out).
+set -e
+rm -rf dist && mkdir dist
+cp -r index.html img callback.html privacy.html privacy-jtt.html terms.html terms-jtt.html tiktok*.txt dist/
+echo "dist ready:"; ls dist
