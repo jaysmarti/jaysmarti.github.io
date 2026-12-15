@@ -68,6 +68,12 @@
   .none { text-align: center; color: var(--muted); display: none; }
   footer { max-width: 560px; margin: 26px auto 30px; padding: 0 16px; text-align: center; color: var(--muted); font-size: .76rem; line-height: 1.55; }
   footer a { color: var(--muted); }
+  #consent { position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: 520px; margin: 0 auto; z-index: 50;
+             background: #232f3e; color: #fff; border-radius: 10px; padding: 12px 14px; font-size: .82rem; line-height: 1.45;
+             box-shadow: 0 6px 24px rgba(0,0,0,.25); display: none; }
+  #consent button { margin: 8px 8px 0 0; border: 0; border-radius: 6px; padding: 6px 14px; font: inherit; cursor: pointer; }
+  #consent .yes { background: #ff9900; color: #111; font-weight: 600; }
+  #consent .no { background: transparent; color: #fff; text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -97,8 +103,14 @@
 
 <footer>
   Some products were sent to me for review; each video says so.<br>
-  As an Amazon Associate I earn from qualifying purchases.
+  As an Amazon Associate I earn from qualifying purchases.<br>
+  Visits are counted with GoatCounter (no cookies) and Microsoft Clarity, which records anonymous page use to help improve this site.
+  <a href="#" id="privacy-choice">Cookie choice</a>
 </footer>
+<div id="consent" role="dialog" aria-label="Cookie choice">
+  This site uses Microsoft Clarity cookies to see how visitors use the page (clicks, scrolling). No names or emails.
+  <div><button class="yes" type="button">OK</button><button class="no" type="button">No thanks</button></div>
+</div>
 <script>
   // Videos. Preview = muted autoplay (hover on a computer, middle-of-screen card on a phone).
   // Tap/click = full player with sound. Only one video plays at a time.
@@ -183,6 +195,35 @@
     var s = new URLSearchParams(location.search).get('src');
     var names = { ig: 'Instagram bio', tt: 'TikTok bio', yt: 'YouTube channel', fb: 'Facebook' };
     return s ? (names[s] || s) : document.referrer; } };
+</script>
+<script>
+  // Microsoft Clarity. Visitors in Europe/UK (by time zone) are asked first; nothing loads until they say OK.
+  (function () {
+    var ID = 'zthz8qxqmw', KEY = 'clarity-consent', box = document.getElementById('consent');
+    var tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+    var askFirst = /^(Europe\/|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe))/.test(tz);
+    function load(consented) {
+      if (window.clarity) return;
+      (function (c, l, a, r, i, t, y) {
+        c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+        t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+        y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+      })(window, document, 'clarity', 'script', ID);
+      if (consented) clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
+      var src = new URLSearchParams(location.search).get('src');
+      if (src) clarity('set', 'src', src);
+    }
+    function ask() { box.style.display = 'block'; }
+    box.querySelector('.yes').onclick = function () { localStorage.setItem(KEY, 'yes'); box.style.display = 'none'; load(true); };
+    box.querySelector('.no').onclick = function () {
+      localStorage.setItem(KEY, 'no'); box.style.display = 'none';
+      if (window.clarity) clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' });
+    };
+    document.getElementById('privacy-choice').onclick = function (e) { e.preventDefault(); ask(); };
+    var saved = localStorage.getItem(KEY);
+    if (saved === 'no') return;
+    if (saved === 'yes' || !askFirst) load(saved === 'yes'); else ask();
+  })();
 </script>
 <script data-goatcounter="https://jaysmarti.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
