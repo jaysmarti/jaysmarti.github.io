@@ -75,9 +75,15 @@
   .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   .cat { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   .body h3 { font-size: .98rem; margin: 0 0 4px; line-height: 1.3; flex: 1; }
-  .buy { display: block; text-align: center; background: var(--buy); color: var(--buy-text); font-weight: 700; text-decoration: none;
-         border-radius: 999px; padding: 12px 9px; font-size: .92rem; }
-  .buy:hover { filter: brightness(1.06); }
+  /* Product cards: name on the left, compact Amazon "Buy" button on the right */
+  .grid .card .body { flex-direction: row; align-items: center; gap: 10px; padding: 8px 10px 9px; }
+  .grid .card .body h3 { flex: 1; font-size: .9rem; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .buy { flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+         width: 58px; height: 46px; border-radius: 12px; line-height: 1; text-decoration: none;
+         background: linear-gradient(#ffb84d, #ff9900); color: #111; font-size: .8rem; font-weight: 800;
+         box-shadow: 0 1px 0 rgba(255,255,255,.5) inset, 0 2px 6px rgba(0,0,0,.18); transition: transform .12s, filter .12s; }
+  .buy svg { width: 26px; height: 20px; fill: #111; margin: 2px 0 1px; }
+  .buy:hover { transform: translateY(-1px); filter: brightness(1.05); }
   .watch { text-align: center; color: var(--muted); font-size: .8rem; display: block; padding: 6px 0 2px; }
   .work { max-width: 1180px; margin: 0 auto; padding: 26px 16px 0; }
   .work h2 { text-align: center; font-size: 1.15rem; margin: 0 0 2px; }
@@ -136,10 +142,8 @@
         <span class="play" aria-hidden="true"></span><span class="pin">📌 Top pick</span>
       </button>
       <div class="body">
-        <span class="cat">Woodworking</span>
         <h3>Jorgensen Mini Wood Planer</h3>
-        <a class="buy" href="https://link.amazon/B0e4axFib" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Jorgensen Mini Wood Planer" data-goatcounter-title="youtu.be/V_Kvj1nvCd8">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/V_Kvj1nvCd8" target="_blank" rel="noopener" data-goatcounter-click="yt-V_Kvj1nvCd8">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0e4axFib" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Jorgensen Mini Wood Planer on Amazon" data-goatcounter-click="Amazon click: Jorgensen Mini Wood Planer" data-goatcounter-title="youtu.be/V_Kvj1nvCd8"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Car" data-q="ignition coil tester ignition coil tester tool: how it works">
@@ -148,10 +152,8 @@
         <span class="play" aria-hidden="true"></span><span class="pin">📌 Top pick</span>
       </button>
       <div class="body">
-        <span class="cat">Car</span>
         <h3>Ignition Coil Tester</h3>
-        <a class="buy" href="https://link.amazon/B0gul1cCj" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Ignition Coil Tester" data-goatcounter-title="youtu.be/uinqkq84ihY">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/uinqkq84ihY" target="_blank" rel="noopener" data-goatcounter-click="yt-uinqkq84ihY">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0gul1cCj" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Ignition Coil Tester on Amazon" data-goatcounter-click="Amazon click: Ignition Coil Tester" data-goatcounter-title="youtu.be/uinqkq84ihY"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Home" data-q="freestanding punching bag with gloves freestanding punching bag with boxing gloves: review">
@@ -160,10 +162,8 @@
         <span class="play" aria-hidden="true"></span><span class="pin">📌 Top pick</span>
       </button>
       <div class="body">
-        <span class="cat">Home</span>
         <h3>Freestanding Punching Bag with Gloves</h3>
-        <a class="buy" href="https://link.amazon/B0heznaHD" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Freestanding Punching Bag with Gloves" data-goatcounter-title="youtu.be/WTTZGfkz5Aw">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/WTTZGfkz5Aw" target="_blank" rel="noopener" data-goatcounter-click="yt-WTTZGfkz5Aw">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0heznaHD" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Freestanding Punching Bag with Gloves on Amazon" data-goatcounter-click="Amazon click: Freestanding Punching Bag with Gloves" data-goatcounter-title="youtu.be/WTTZGfkz5Aw"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Tech" data-q="ideal telemaster crimp kit ideal telemaster crimp kit: cut, strip and crimp cat6 cable">
@@ -172,10 +172,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Tech</span>
         <h3>IDEAL Telemaster Crimp Kit</h3>
-        <a class="buy" href="https://link.amazon/B0hT9MtU2" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: IDEAL Telemaster Crimp Kit" data-goatcounter-title="youtu.be/pOQdMropGVI">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/pOQdMropGVI" target="_blank" rel="noopener" data-goatcounter-click="yt-pOQdMropGVI">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0hT9MtU2" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy IDEAL Telemaster Crimp Kit on Amazon" data-goatcounter-click="Amazon click: IDEAL Telemaster Crimp Kit" data-goatcounter-title="youtu.be/pOQdMropGVI"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Tech" data-q="h line cat6 shielded cable, 1000 ft h line cat6 shielded cable 1000 ft: unboxing and how to crimp it">
@@ -184,10 +182,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Tech</span>
         <h3>H LINE Cat6 Shielded Cable, 1000 ft</h3>
-        <a class="buy" href="https://link.amazon/B0aMyIw6u" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: H LINE Cat6 Shielded Cable, 1000 ft" data-goatcounter-title="youtu.be/vtxU31BaB9U">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/vtxU31BaB9U" target="_blank" rel="noopener" data-goatcounter-click="yt-vtxU31BaB9U">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0aMyIw6u" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy H LINE Cat6 Shielded Cable, 1000 ft on Amazon" data-goatcounter-click="Amazon click: H LINE Cat6 Shielded Cable, 1000 ft" data-goatcounter-title="youtu.be/vtxU31BaB9U"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Tech" data-q="anytiti 12v dimmable led driver anytiti 12v dimmable led driver: unboxing, wiring and voltage test">
@@ -196,10 +192,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Tech</span>
         <h3>ANYTITI 12V Dimmable LED Driver</h3>
-        <a class="buy" href="https://link.amazon/B03qnUGyu" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: ANYTITI 12V Dimmable LED Driver" data-goatcounter-title="youtu.be/dp6PCwvepcA">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/dp6PCwvepcA" target="_blank" rel="noopener" data-goatcounter-click="yt-dp6PCwvepcA">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B03qnUGyu" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy ANYTITI 12V Dimmable LED Driver on Amazon" data-goatcounter-click="Amazon click: ANYTITI 12V Dimmable LED Driver" data-goatcounter-title="youtu.be/dp6PCwvepcA"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Shop" data-q="leglo 16 oz rubber mallet leglo 16 oz rubber mallet review: tested building a metal shelf">
@@ -208,10 +202,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Shop & Garage</span>
         <h3>LEGLO 16 oz Rubber Mallet</h3>
-        <a class="buy" href="https://link.amazon/B0bYOyHO9" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: LEGLO 16 oz Rubber Mallet" data-goatcounter-title="youtu.be/HGXxYQxrJvI">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/HGXxYQxrJvI" target="_blank" rel="noopener" data-goatcounter-click="yt-HGXxYQxrJvI">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0bYOyHO9" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy LEGLO 16 oz Rubber Mallet on Amazon" data-goatcounter-click="Amazon click: LEGLO 16 oz Rubber Mallet" data-goatcounter-title="youtu.be/HGXxYQxrJvI"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Tech" data-q="ampodaix 3-layer stack light with buzzer 3-layer stack light with buzzer: arduino + proximity sensor test (ampodaix 24v)">
@@ -220,10 +212,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Tech</span>
         <h3>AMPODAIX 3-Layer Stack Light with Buzzer</h3>
-        <a class="buy" href="https://link.amazon/B03n9bpxV" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: AMPODAIX 3-Layer Stack Light with Buzzer" data-goatcounter-title="youtu.be/rTlrJR58ntU">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/rTlrJR58ntU" target="_blank" rel="noopener" data-goatcounter-click="yt-rTlrJR58ntU">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B03n9bpxV" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy AMPODAIX 3-Layer Stack Light with Buzzer on Amazon" data-goatcounter-click="Amazon click: AMPODAIX 3-Layer Stack Light with Buzzer" data-goatcounter-title="youtu.be/rTlrJR58ntU"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Car" data-q="vevor 5 ton electric car jack vevor 5 ton electric car jack: impact wrench, air pump &amp; lift test">
@@ -232,10 +222,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Car</span>
         <h3>VEVOR 5 Ton Electric Car Jack</h3>
-        <a class="buy" href="https://link.amazon/A0i5eRbTv" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: VEVOR 5 Ton Electric Car Jack" data-goatcounter-title="youtu.be/j0r5NmkZpZA">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/j0r5NmkZpZA" target="_blank" rel="noopener" data-goatcounter-click="yt-j0r5NmkZpZA">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/A0i5eRbTv" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy VEVOR 5 Ton Electric Car Jack on Amazon" data-goatcounter-click="Amazon click: VEVOR 5 Ton Electric Car Jack" data-goatcounter-title="youtu.be/j0r5NmkZpZA"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Home" data-q="washing machine water filter washing machine water filter: inline carbon filter install">
@@ -244,10 +232,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Home</span>
         <h3>Washing Machine Water Filter</h3>
-        <a class="buy" href="https://link.amazon/B0ducILKW" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Washing Machine Water Filter" data-goatcounter-title="youtu.be/my4I5gzngsE">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/my4I5gzngsE" target="_blank" rel="noopener" data-goatcounter-click="yt-my4I5gzngsE">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0ducILKW" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Washing Machine Water Filter on Amazon" data-goatcounter-click="Amazon click: Washing Machine Water Filter" data-goatcounter-title="youtu.be/my4I5gzngsE"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Home" data-q="indoor tv antenna indoor tv antenna setup: free local channels without cable">
@@ -256,10 +242,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Home</span>
         <h3>Indoor TV Antenna</h3>
-        <a class="buy" href="https://link.amazon/B0izmleh6" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Indoor TV Antenna" data-goatcounter-title="youtu.be/lUukqUGrHto">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/lUukqUGrHto" target="_blank" rel="noopener" data-goatcounter-click="yt-lUukqUGrHto">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0izmleh6" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Indoor TV Antenna on Amazon" data-goatcounter-click="Amazon click: Indoor TV Antenna" data-goatcounter-title="youtu.be/lUukqUGrHto"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Shop" data-q="dayland 5&quot; locking casters dayland 5&quot; locking casters on my low shop seat">
@@ -268,10 +252,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Shop & Garage</span>
         <h3>Dayland 5&quot; Locking Casters</h3>
-        <a class="buy" href="https://link.amazon/B0dRn96QI" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Dayland 5&quot; Locking Casters" data-goatcounter-title="youtu.be/-uTPqa4QX2A">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/-uTPqa4QX2A" target="_blank" rel="noopener" data-goatcounter-click="yt--uTPqa4QX2A">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0dRn96QI" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Dayland 5&quot; Locking Casters on Amazon" data-goatcounter-click="Amazon click: Dayland 5&quot; Locking Casters" data-goatcounter-title="youtu.be/-uTPqa4QX2A"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Shop" data-q="5&quot; heavy duty locking casters 5&quot; heavy duty locking casters: workbench upgrade">
@@ -280,10 +262,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Shop & Garage</span>
         <h3>5&quot; Heavy Duty Locking Casters</h3>
-        <a class="buy" href="https://link.amazon/B01FYwe4N" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: 5&quot; Heavy Duty Locking Casters" data-goatcounter-title="youtu.be/HZZfiKM9GbY">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/HZZfiKM9GbY" target="_blank" rel="noopener" data-goatcounter-click="yt-HZZfiKM9GbY">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B01FYwe4N" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy 5&quot; Heavy Duty Locking Casters on Amazon" data-goatcounter-click="Amazon click: 5&quot; Heavy Duty Locking Casters" data-goatcounter-title="youtu.be/HZZfiKM9GbY"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Woodworking" data-q="jorgensen no.101 mini block plane tiny plane, clean walnut edges | jorgensen no.101 mini block plane">
@@ -292,10 +272,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Woodworking</span>
         <h3>Jorgensen No.101 Mini Block Plane</h3>
-        <a class="buy" href="https://link.amazon/B01kMSAeU" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Jorgensen No.101 Mini Block Plane" data-goatcounter-title="youtu.be/5KyiI4gwKDg">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/5KyiI4gwKDg" target="_blank" rel="noopener" data-goatcounter-click="yt-5KyiI4gwKDg">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B01kMSAeU" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Jorgensen No.101 Mini Block Plane on Amazon" data-goatcounter-click="Amazon click: Jorgensen No.101 Mini Block Plane" data-goatcounter-title="youtu.be/5KyiI4gwKDg"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Shop" data-q="phomemo m110 label maker phomemo m110 label maker: 3 years organizing my garage tools">
@@ -304,10 +282,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Shop & Garage</span>
         <h3>Phomemo M110 Label Maker</h3>
-        <a class="buy" href="https://link.amazon/B01fcPznO" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Phomemo M110 Label Maker" data-goatcounter-title="youtu.be/r6eMhEB7Vzc">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/r6eMhEB7Vzc" target="_blank" rel="noopener" data-goatcounter-click="yt-r6eMhEB7Vzc">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B01fcPznO" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Phomemo M110 Label Maker on Amazon" data-goatcounter-click="Amazon click: Phomemo M110 Label Maker" data-goatcounter-title="youtu.be/r6eMhEB7Vzc"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Car" data-q="fortistrap ratchet straps, 4 pack fortistrap 4 pack ratchet straps: how to thread &amp; release">
@@ -316,10 +292,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Car</span>
         <h3>Fortistrap Ratchet Straps, 4 Pack</h3>
-        <a class="buy" href="https://www.amazon.com/dp/B0H7MK64Z7?tag=javlonismatov-20" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Fortistrap Ratchet Straps, 4 Pack" data-goatcounter-title="youtu.be/jOT8th1jyUU">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/jOT8th1jyUU" target="_blank" rel="noopener" data-goatcounter-click="yt-jOT8th1jyUU">Watch on YouTube</a>
+        <a class="buy" href="https://www.amazon.com/dp/B0H7MK64Z7?tag=javlonismatov-20" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Fortistrap Ratchet Straps, 4 Pack on Amazon" data-goatcounter-click="Amazon click: Fortistrap Ratchet Straps, 4 Pack" data-goatcounter-title="youtu.be/jOT8th1jyUU"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Woodworking" data-q="16 gauge 2&quot; finish nails, 30,000 pack 16 gauge 2&quot; finish nails, 30,000 pack: shop test">
@@ -328,10 +302,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Woodworking</span>
         <h3>16 Gauge 2&quot; Finish Nails, 30,000 Pack</h3>
-        <a class="buy" href="https://link.amazon/B0azKnKep" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: 16 Gauge 2&quot; Finish Nails, 30,000 Pack" data-goatcounter-title="youtu.be/VYBkuKFMLvk">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/VYBkuKFMLvk" target="_blank" rel="noopener" data-goatcounter-click="yt-VYBkuKFMLvk">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0azKnKep" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy 16 Gauge 2&quot; Finish Nails, 30,000 Pack on Amazon" data-goatcounter-click="Amazon click: 16 Gauge 2&quot; Finish Nails, 30,000 Pack" data-goatcounter-title="youtu.be/VYBkuKFMLvk"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Home" data-q="8&quot; heavy duty gate wheel 8&quot; heavy duty gate wheel: install in the field &amp; result">
@@ -340,10 +312,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Home</span>
         <h3>8&quot; Heavy Duty Gate Wheel</h3>
-        <a class="buy" href="https://link.amazon/B01FdC4k6" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: 8&quot; Heavy Duty Gate Wheel" data-goatcounter-title="youtu.be/lz8h8cGUAJ8">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/lz8h8cGUAJ8" target="_blank" rel="noopener" data-goatcounter-click="yt-lz8h8cGUAJ8">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B01FdC4k6" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy 8&quot; Heavy Duty Gate Wheel on Amazon" data-goatcounter-click="Amazon click: 8&quot; Heavy Duty Gate Wheel" data-goatcounter-title="youtu.be/lz8h8cGUAJ8"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Car" data-q="auvfiyai portable carplay screen auvfiyai portable carplay screen: unboxing &amp; install with backup camera">
@@ -352,10 +322,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Car</span>
         <h3>Auvfiyai Portable CarPlay Screen</h3>
-        <a class="buy" href="https://link.amazon/B0gqzvxGD" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Auvfiyai Portable CarPlay Screen" data-goatcounter-title="youtu.be/dVlw-pHXaQw">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/dVlw-pHXaQw" target="_blank" rel="noopener" data-goatcounter-click="yt-dVlw-pHXaQw">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0gqzvxGD" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Auvfiyai Portable CarPlay Screen on Amazon" data-goatcounter-click="Amazon click: Auvfiyai Portable CarPlay Screen" data-goatcounter-title="youtu.be/dVlw-pHXaQw"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Car" data-q="wireless backup camera system wireless backup camera system: unboxing, setup &amp; night vision test">
@@ -364,10 +332,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Car</span>
         <h3>Wireless Backup Camera System</h3>
-        <a class="buy" href="https://link.amazon/B0j4DojV9" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Wireless Backup Camera System" data-goatcounter-title="youtu.be/cDe4ImUb0_s">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/cDe4ImUb0_s" target="_blank" rel="noopener" data-goatcounter-click="yt-cDe4ImUb0_s">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0j4DojV9" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Wireless Backup Camera System on Amazon" data-goatcounter-click="Amazon click: Wireless Backup Camera System" data-goatcounter-title="youtu.be/cDe4ImUb0_s"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Home" data-q="raindeway concrete curing blanket raindeway concrete curing blanket: unboxing, setup &amp; real use">
@@ -376,10 +342,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Home</span>
         <h3>Raindeway Concrete Curing Blanket</h3>
-        <a class="buy" href="https://link.amazon/B0cdCHOFQ" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Raindeway Concrete Curing Blanket" data-goatcounter-title="youtu.be/DzxD4Vrehuk">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/DzxD4Vrehuk" target="_blank" rel="noopener" data-goatcounter-click="yt-DzxD4Vrehuk">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0cdCHOFQ" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Raindeway Concrete Curing Blanket on Amazon" data-goatcounter-click="Amazon click: Raindeway Concrete Curing Blanket" data-goatcounter-title="youtu.be/DzxD4Vrehuk"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Home" data-q="fingerprint lock with app fingerprint lock with app: unboxing, setup &amp; real test">
@@ -388,10 +352,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Home</span>
         <h3>Fingerprint Lock with App</h3>
-        <a class="buy" href="https://link.amazon/B00k8o7GH" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Fingerprint Lock with App" data-goatcounter-title="youtu.be/R85hp9QzYfw">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/R85hp9QzYfw" target="_blank" rel="noopener" data-goatcounter-click="yt-R85hp9QzYfw">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B00k8o7GH" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Fingerprint Lock with App on Amazon" data-goatcounter-click="Amazon click: Fingerprint Lock with App" data-goatcounter-title="youtu.be/R85hp9QzYfw"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Woodworking" data-q="dewalt 16-gauge finish nailer dewalt 16-gauge pneumatic finish nailer: setup &amp; shop test">
@@ -400,10 +362,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Woodworking</span>
         <h3>DeWalt 16-Gauge Finish Nailer</h3>
-        <a class="buy" href="https://link.amazon/B0eFiq5wI" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: DeWalt 16-Gauge Finish Nailer" data-goatcounter-title="youtu.be/pBscAYe1viU">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/pBscAYe1viU" target="_blank" rel="noopener" data-goatcounter-click="yt-pBscAYe1viU">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0eFiq5wI" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy DeWalt 16-Gauge Finish Nailer on Amazon" data-goatcounter-click="Amazon click: DeWalt 16-Gauge Finish Nailer" data-goatcounter-title="youtu.be/pBscAYe1viU"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Home" data-q="indoor hdtv antenna indoor hdtv antenna: unboxing and setup">
@@ -412,10 +372,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Home</span>
         <h3>Indoor HDTV Antenna</h3>
-        <a class="buy" href="https://link.amazon/B0g70vvCG" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Indoor HDTV Antenna" data-goatcounter-title="youtu.be/HlRO0uveg30">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/HlRO0uveg30" target="_blank" rel="noopener" data-goatcounter-click="yt-HlRO0uveg30">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0g70vvCG" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Indoor HDTV Antenna on Amazon" data-goatcounter-click="Amazon click: Indoor HDTV Antenna" data-goatcounter-title="youtu.be/HlRO0uveg30"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Woodworking" data-q="wen la164k keyed drill chuck, mt2 wen la164k keyed drill chuck with mt2 taper on my lathe">
@@ -424,10 +382,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Woodworking</span>
         <h3>WEN LA164K Keyed Drill Chuck, MT2</h3>
-        <a class="buy" href="https://link.amazon/B01NpkjCS" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: WEN LA164K Keyed Drill Chuck, MT2" data-goatcounter-title="youtu.be/q4TcK-FL-iI">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/q4TcK-FL-iI" target="_blank" rel="noopener" data-goatcounter-click="yt-q4TcK-FL-iI">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B01NpkjCS" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy WEN LA164K Keyed Drill Chuck, MT2 on Amazon" data-goatcounter-click="Amazon click: WEN LA164K Keyed Drill Chuck, MT2" data-goatcounter-title="youtu.be/q4TcK-FL-iI"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Home" data-q="self-adhesive suede fabric self-adhesive suede fabric: fixing a worn chair seat">
@@ -436,10 +392,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Home</span>
         <h3>Self-Adhesive Suede Fabric</h3>
-        <a class="buy" href="https://link.amazon/B0aPc4HI7" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Self-Adhesive Suede Fabric" data-goatcounter-title="youtu.be/8Gpzs-PRYnY">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/8Gpzs-PRYnY" target="_blank" rel="noopener" data-goatcounter-click="yt-8Gpzs-PRYnY">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0aPc4HI7" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Self-Adhesive Suede Fabric on Amazon" data-goatcounter-click="Amazon click: Self-Adhesive Suede Fabric" data-goatcounter-title="youtu.be/8Gpzs-PRYnY"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Home" data-q="smart tv antenna unboxing a smart tv antenna for free local channels">
@@ -448,10 +402,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Home</span>
         <h3>Smart TV Antenna</h3>
-        <a class="buy" href="https://link.amazon/B069DrJWQ" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Smart TV Antenna" data-goatcounter-title="youtu.be/JM1fRGr6hT0">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/JM1fRGr6hT0" target="_blank" rel="noopener" data-goatcounter-click="yt-JM1fRGr6hT0">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B069DrJWQ" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Smart TV Antenna on Amazon" data-goatcounter-click="Amazon click: Smart TV Antenna" data-goatcounter-title="youtu.be/JM1fRGr6hT0"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Home" data-q="petbank automatic fish feeder petbank automatic fish feeder: 3 years of use">
@@ -460,10 +412,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Home</span>
         <h3>Petbank Automatic Fish Feeder</h3>
-        <a class="buy" href="https://link.amazon/B0hxMfvGm" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Petbank Automatic Fish Feeder" data-goatcounter-title="youtu.be/TUn5VckAT7U">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/TUn5VckAT7U" target="_blank" rel="noopener" data-goatcounter-click="yt-TUn5VckAT7U">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0hxMfvGm" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Petbank Automatic Fish Feeder on Amazon" data-goatcounter-click="Amazon click: Petbank Automatic Fish Feeder" data-goatcounter-title="youtu.be/TUn5VckAT7U"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Woodworking" data-q="clark&#x27;s cutting board oil clark&#x27;s cutting board oil on turned cedar">
@@ -472,10 +422,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Woodworking</span>
         <h3>Clark&#x27;s Cutting Board Oil</h3>
-        <a class="buy" href="https://link.amazon/B08nuECgY" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Clark&#x27;s Cutting Board Oil" data-goatcounter-title="youtu.be/GPPQ7jaONtw">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/GPPQ7jaONtw" target="_blank" rel="noopener" data-goatcounter-click="yt-GPPQ7jaONtw">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B08nuECgY" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Clark&#x27;s Cutting Board Oil on Amazon" data-goatcounter-click="Amazon click: Clark&#x27;s Cutting Board Oil" data-goatcounter-title="youtu.be/GPPQ7jaONtw"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Tech" data-q="asus dual rtx 5060 ti 16gb asus dual rtx 5060 ti 16gb: unboxing and install">
@@ -484,10 +432,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Tech</span>
         <h3>ASUS Dual RTX 5060 Ti 16GB</h3>
-        <a class="buy" href="https://link.amazon/B08GdRcWp" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: ASUS Dual RTX 5060 Ti 16GB" data-goatcounter-title="youtu.be/SN-jYWgUmgU">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/SN-jYWgUmgU" target="_blank" rel="noopener" data-goatcounter-click="yt-SN-jYWgUmgU">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B08GdRcWp" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy ASUS Dual RTX 5060 Ti 16GB on Amazon" data-goatcounter-click="Amazon click: ASUS Dual RTX 5060 Ti 16GB" data-goatcounter-title="youtu.be/SN-jYWgUmgU"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Woodworking" data-q="6&quot; bar clamps orange 6 inch bar clamps: real use on a live edge walnut board">
@@ -496,10 +442,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Woodworking</span>
         <h3>6&quot; Bar Clamps</h3>
-        <a class="buy" href="https://link.amazon/B007scMlm" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: 6&quot; Bar Clamps" data-goatcounter-title="youtu.be/_rSHtHmbcPU">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/_rSHtHmbcPU" target="_blank" rel="noopener" data-goatcounter-click="yt-_rSHtHmbcPU">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B007scMlm" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy 6&quot; Bar Clamps on Amazon" data-goatcounter-click="Amazon click: 6&quot; Bar Clamps" data-goatcounter-title="youtu.be/_rSHtHmbcPU"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Tech" data-q="anker laptop power bank anker laptop power bank review: display and travel use">
@@ -508,10 +452,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Tech</span>
         <h3>Anker Laptop Power Bank</h3>
-        <a class="buy" href="https://link.amazon/B01X7Fyhi" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Anker Laptop Power Bank" data-goatcounter-title="youtu.be/kXdjUPZo2K0">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/kXdjUPZo2K0" target="_blank" rel="noopener" data-goatcounter-click="yt-kXdjUPZo2K0">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B01X7Fyhi" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Anker Laptop Power Bank on Amazon" data-goatcounter-click="Amazon click: Anker Laptop Power Bank" data-goatcounter-title="youtu.be/kXdjUPZo2K0"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Home" data-q="padded rifle sling padded rifle sling: unboxing and install">
@@ -520,10 +462,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Home</span>
         <h3>Padded Rifle Sling</h3>
-        <a class="buy" href="https://link.amazon/B01YA6hcw" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: Padded Rifle Sling" data-goatcounter-title="youtu.be/6k0pLFox3rs">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/6k0pLFox3rs" target="_blank" rel="noopener" data-goatcounter-click="yt-6k0pLFox3rs">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B01YA6hcw" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Padded Rifle Sling on Amazon" data-goatcounter-click="Amazon click: Padded Rifle Sling" data-goatcounter-title="youtu.be/6k0pLFox3rs"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Shop" data-q="8 ft led shop lights 8 ft led shop lights: lighting up my woodshop">
@@ -532,10 +472,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Shop & Garage</span>
         <h3>8 ft LED Shop Lights</h3>
-        <a class="buy" href="https://link.amazon/B06C3HgXE" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: 8 ft LED Shop Lights" data-goatcounter-title="youtu.be/N1ldrFkpPrM">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/N1ldrFkpPrM" target="_blank" rel="noopener" data-goatcounter-click="yt-N1ldrFkpPrM">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B06C3HgXE" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy 8 ft LED Shop Lights on Amazon" data-goatcounter-click="Amazon click: 8 ft LED Shop Lights" data-goatcounter-title="youtu.be/N1ldrFkpPrM"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Shop" data-q="vevor 5-tier garage shelving vevor 5-tier garage shelving: unboxing and assembly">
@@ -544,10 +482,8 @@
         <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <span class="cat">Shop & Garage</span>
         <h3>VEVOR 5-Tier Garage Shelving</h3>
-        <a class="buy" href="https://link.amazon/B0405AtMU" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: VEVOR 5-Tier Garage Shelving" data-goatcounter-title="youtu.be/SesybM9bGpk">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/SesybM9bGpk" target="_blank" rel="noopener" data-goatcounter-click="yt-SesybM9bGpk">Watch on YouTube</a>
+        <a class="buy" href="https://link.amazon/B0405AtMU" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy VEVOR 5-Tier Garage Shelving on Amazon" data-goatcounter-click="Amazon click: VEVOR 5-Tier Garage Shelving" data-goatcounter-title="youtu.be/SesybM9bGpk"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
   </div>

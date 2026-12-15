@@ -25,10 +25,8 @@ def card(p):
         <span class="play" aria-hidden="true"></span>{'<span class="pin">📌 Top pick</span>' if p.get('pin') else ''}
       </button>
       <div class="body">
-        <span class="cat">{LABEL[p['cat']]}</span>
         <h3>{e(p['name'])}</h3>
-        <a class="buy" href="{e(p['link'])}" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: {e(p['name'])}" data-goatcounter-title="youtu.be/{v}">View on Amazon</a>
-        <a class="watch" href="https://youtu.be/{v}" target="_blank" rel="noopener" data-goatcounter-click="yt-{v}">Watch on YouTube</a>
+        <a class="buy" href="{e(p['link'])}" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy {e(p['name'])} on Amazon" data-goatcounter-click="Amazon click: {e(p['name'])}" data-goatcounter-title="youtu.be/{v}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>"""
 
