@@ -123,7 +123,10 @@
     f.dataset.full = full ? '1' : '0';
     if (!full) f.style.pointerEvents = 'none';            // so a tap on a preview reaches the button
     b.appendChild(f); b.classList.add('live'); current = b;
-    if (full && window.goatcounter && goatcounter.count) goatcounter.count({ path: 'play-' + v, event: true });
+    if (full && window.goatcounter && goatcounter.count) {
+      var h = b.closest('.card').querySelector('h3');           // readable name in the stats, video id kept in the title
+      goatcounter.count({ path: 'Played video: ' + (h ? h.textContent.trim() : v), title: 'youtu.be/' + v, event: true });
+    }
   }
   var thumbs = document.querySelectorAll('.thumb');
   thumbs.forEach(function (b) { b.addEventListener('click', function () { start(b, true); }); });

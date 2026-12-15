@@ -27,7 +27,7 @@ def card(p):
       <div class="body">
         <span class="cat">{LABEL[p['cat']]}</span>
         <h3>{e(p['name'])}</h3>
-        <a class="buy" href="{e(p['link'])}" target="_blank" rel="sponsored noopener" data-goatcounter-click="buy-{v}" data-goatcounter-title="{e(p['name'])}">View on Amazon</a>
+        <a class="buy" href="{e(p['link'])}" target="_blank" rel="sponsored noopener" data-goatcounter-click="Amazon click: {e(p['name'])}" data-goatcounter-title="youtu.be/{v}">View on Amazon</a>
         <a class="watch" href="https://youtu.be/{v}" target="_blank" rel="noopener" data-goatcounter-click="yt-{v}">Watch on YouTube</a>
       </div>
     </article>"""
