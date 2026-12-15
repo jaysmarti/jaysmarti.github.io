@@ -26,25 +26,17 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text);
          font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-  .top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent);
-         backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--ring); }
+
   header { max-width: 1180px; margin: 0 auto; padding: 8px 12px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
-  .social { display: flex; align-items: center; gap: 2px; }
-  .social a, #theme { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
-                      border-radius: 50%; color: var(--text); background: none; border: 0; cursor: pointer; }
-  .social a:hover, #theme:hover { background: var(--card); }
-  .social svg, #theme svg { width: 22px; height: 22px; fill: currentColor; }
+  #theme { position: fixed; top: 10px; right: 10px; z-index: 30; width: 44px; height: 44px; display: inline-flex;
+           align-items: center; justify-content: center; border-radius: 50%; color: var(--text); cursor: pointer;
+           background: color-mix(in srgb, var(--card) 90%, transparent); border: 1px solid var(--ring); box-shadow: var(--shadow); }
+  #theme:hover { background: var(--card-hover); }
+  #theme svg { width: 22px; height: 22px; fill: currentColor; }
   #theme .sun { display: none; }
   :root[data-theme="dark"] #theme .sun { display: block; } :root[data-theme="dark"] #theme .moon { display: none; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme]) #theme .sun { display: block; } :root:not([data-theme]) #theme .moon { display: none; } }
-  @media (max-width: 420px) {
-    .store .long { display: none; }
-    header { flex-wrap: nowrap; gap: 4px; padding: 6px 8px; }
-    .store { padding: 6px 12px 6px 8px; gap: 6px; font-size: .88rem; flex: none; }
-    .store svg { width: 24px; height: 24px; }
-    .social { gap: 0; }
-    .social a, #theme { width: 40px; height: 44px; }
-  }
+  @media (max-width: 420px) { .store .long { display: none; } }
   @media (min-width: 421px) { .store .short { display: none; } }
   .avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex: none; border: 2px solid var(--card); box-shadow: var(--shadow); }
   .who { flex: 1; min-width: 0; }
@@ -124,17 +116,11 @@
 <header>
   <a class="store" href="https://www.amazon.com/shop/jaysmarti?tag=jaysmartibio-20" target="_blank" rel="noopener" data-goatcounter-click="click-amazon" data-goatcounter-title="Amazon storefront (header)">
     <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg>
-    <span class="long">My Amazon Storefront</span><span class="short">Amazon</span>
+    <span class="long">My Amazon Storefront</span><span class="short">Amazon Store</span>
   </a>
-  <nav class="social" aria-label="Jay on social media">
-    <a href="https://www.youtube.com/@jaysmartiwoodworking" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube" data-goatcounter-click="click-youtube"><svg aria-hidden="true"><use href="#i-youtube"/></svg></a>
-    <a href="https://www.instagram.com/jaysmarti/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram" data-goatcounter-click="click-instagram"><svg aria-hidden="true"><use href="#i-instagram"/></svg></a>
-    <a href="https://www.tiktok.com/@jaysmartwoodworking" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok" data-goatcounter-click="click-tiktok"><svg aria-hidden="true"><use href="#i-tiktok"/></svg></a>
-    <a href="https://jaysmarti.etsy.com" target="_blank" rel="noopener" aria-label="Etsy shop" title="My Etsy shop" data-goatcounter-click="click-etsy"><svg aria-hidden="true"><use href="#i-etsy"/></svg></a>
-    <button id="theme" type="button" aria-label="Switch light or dark mode" title="Light / dark"><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
-  </nav>
 </header>
 </div>
+<button id="theme" type="button" aria-label="Switch light or dark mode" title="Light / dark"><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
 
 <section class="shop" id="picks">
   <h2>Tools &amp; gear I tested on video</h2>
