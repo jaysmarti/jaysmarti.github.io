@@ -64,14 +64,13 @@
   .thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; background: #000; cursor: pointer; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .thumb iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .play { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%;
-          background: rgba(0, 0, 0, .55); }
-  .play::after { content: ""; position: absolute; left: 21px; top: 16px; border-style: solid; border-width: 11px 0 11px 18px;
+  /* Small play badge in the corner, so it doesn't cover the thumbnail's own text */
+  .play { position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; border-radius: 50%; background: rgba(0, 0, 0, .6); }
+  .play::after { content: ""; position: absolute; left: 13px; top: 10px; border-style: solid; border-width: 7px 0 7px 11px;
                  border-color: transparent transparent transparent #fff; }
-  .thumb.live .play, .thumb.live .pin { display: none; }
+  .thumb.live .play { display: none; }
   .thumb:hover .play { background: rgba(200, 0, 0, .85); }
-  .pin { position: absolute; left: 8px; top: 8px; background: rgba(255, 255, 255, .92); color: #2b241e; font-size: .72rem;
-         font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+  .pin { font-size: .85em; }
   .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   .cat { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   .body h3 { font-size: .98rem; margin: 0 0 4px; line-height: 1.3; flex: 1; }
@@ -139,31 +138,91 @@
     <article class="card" data-cat="Woodworking" data-q="jorgensen mini wood planer jorgensen mini wood planer: real shop test">
       <button class="thumb" data-v="V_Kvj1nvCd8" aria-label="Play video: Jorgensen Mini Wood Planer: Real Shop Test">
         <img src="https://i.ytimg.com/vi/V_Kvj1nvCd8/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
-        <span class="play" aria-hidden="true"></span><span class="pin">📌 Top pick</span>
+        <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <h3>Jorgensen Mini Wood Planer</h3>
+        <h3><span class="pin" title="Top pick">📌</span> Jorgensen Mini Wood Planer</h3>
         <a class="buy" href="https://link.amazon/B0e4axFib" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Jorgensen Mini Wood Planer on Amazon" data-goatcounter-click="Amazon click: Jorgensen Mini Wood Planer" data-goatcounter-title="youtu.be/V_Kvj1nvCd8"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Car" data-q="ignition coil tester ignition coil tester tool: how it works">
       <button class="thumb" data-v="uinqkq84ihY" aria-label="Play video: Ignition Coil Tester Tool: How It Works">
         <img src="https://i.ytimg.com/vi/uinqkq84ihY/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
-        <span class="play" aria-hidden="true"></span><span class="pin">📌 Top pick</span>
+        <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <h3>Ignition Coil Tester</h3>
+        <h3><span class="pin" title="Top pick">📌</span> Ignition Coil Tester</h3>
         <a class="buy" href="https://link.amazon/B0gul1cCj" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Ignition Coil Tester on Amazon" data-goatcounter-click="Amazon click: Ignition Coil Tester" data-goatcounter-title="youtu.be/uinqkq84ihY"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Home" data-q="freestanding punching bag with gloves freestanding punching bag with boxing gloves: review">
       <button class="thumb" data-v="WTTZGfkz5Aw" aria-label="Play video: Freestanding Punching Bag with Boxing Gloves: Review">
         <img src="https://i.ytimg.com/vi/WTTZGfkz5Aw/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
-        <span class="play" aria-hidden="true"></span><span class="pin">📌 Top pick</span>
+        <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <h3>Freestanding Punching Bag with Gloves</h3>
+        <h3><span class="pin" title="Top pick">📌</span> Freestanding Punching Bag with Gloves</h3>
         <a class="buy" href="https://link.amazon/B0heznaHD" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Freestanding Punching Bag with Gloves on Amazon" data-goatcounter-click="Amazon click: Freestanding Punching Bag with Gloves" data-goatcounter-title="youtu.be/WTTZGfkz5Aw"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
+      </div>
+    </article>
+    <article class="card" data-cat="Woodworking" data-q="jorgensen no.101 mini block plane tiny plane, clean walnut edges | jorgensen no.101 mini block plane">
+      <button class="thumb" data-v="5KyiI4gwKDg" aria-label="Play video: Tiny Plane, Clean Walnut Edges | Jorgensen No.101 Mini Block Plane">
+        <img src="https://i.ytimg.com/vi/5KyiI4gwKDg/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
+        <span class="play" aria-hidden="true"></span>
+      </button>
+      <div class="body">
+        <h3>Jorgensen No.101 Mini Block Plane</h3>
+        <a class="buy" href="https://link.amazon/B01kMSAeU" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Jorgensen No.101 Mini Block Plane on Amazon" data-goatcounter-click="Amazon click: Jorgensen No.101 Mini Block Plane" data-goatcounter-title="youtu.be/5KyiI4gwKDg"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
+      </div>
+    </article>
+    <article class="card" data-cat="Woodworking" data-q="16 gauge 2&quot; finish nails, 30,000 pack 16 gauge 2&quot; finish nails, 30,000 pack: shop test">
+      <button class="thumb" data-v="VYBkuKFMLvk" aria-label="Play video: 16 Gauge 2&quot; Finish Nails, 30,000 Pack: Shop Test">
+        <img src="https://i.ytimg.com/vi/VYBkuKFMLvk/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
+        <span class="play" aria-hidden="true"></span>
+      </button>
+      <div class="body">
+        <h3>16 Gauge 2&quot; Finish Nails, 30,000 Pack</h3>
+        <a class="buy" href="https://link.amazon/B0azKnKep" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy 16 Gauge 2&quot; Finish Nails, 30,000 Pack on Amazon" data-goatcounter-click="Amazon click: 16 Gauge 2&quot; Finish Nails, 30,000 Pack" data-goatcounter-title="youtu.be/VYBkuKFMLvk"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
+      </div>
+    </article>
+    <article class="card" data-cat="Woodworking" data-q="dewalt 16-gauge finish nailer dewalt 16-gauge pneumatic finish nailer: setup &amp; shop test">
+      <button class="thumb" data-v="pBscAYe1viU" aria-label="Play video: DeWalt 16-Gauge Pneumatic Finish Nailer: Setup &amp; Shop Test">
+        <img src="https://i.ytimg.com/vi/pBscAYe1viU/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
+        <span class="play" aria-hidden="true"></span>
+      </button>
+      <div class="body">
+        <h3>DeWalt 16-Gauge Finish Nailer</h3>
+        <a class="buy" href="https://link.amazon/B0eFiq5wI" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy DeWalt 16-Gauge Finish Nailer on Amazon" data-goatcounter-click="Amazon click: DeWalt 16-Gauge Finish Nailer" data-goatcounter-title="youtu.be/pBscAYe1viU"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
+      </div>
+    </article>
+    <article class="card" data-cat="Woodworking" data-q="wen la164k keyed drill chuck, mt2 wen la164k keyed drill chuck with mt2 taper on my lathe">
+      <button class="thumb" data-v="q4TcK-FL-iI" aria-label="Play video: WEN LA164K Keyed Drill Chuck with MT2 Taper on My Lathe">
+        <img src="https://i.ytimg.com/vi/q4TcK-FL-iI/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
+        <span class="play" aria-hidden="true"></span>
+      </button>
+      <div class="body">
+        <h3>WEN LA164K Keyed Drill Chuck, MT2</h3>
+        <a class="buy" href="https://link.amazon/B01NpkjCS" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy WEN LA164K Keyed Drill Chuck, MT2 on Amazon" data-goatcounter-click="Amazon click: WEN LA164K Keyed Drill Chuck, MT2" data-goatcounter-title="youtu.be/q4TcK-FL-iI"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
+      </div>
+    </article>
+    <article class="card" data-cat="Woodworking" data-q="clark&#x27;s cutting board oil clark&#x27;s cutting board oil on turned cedar">
+      <button class="thumb" data-v="GPPQ7jaONtw" aria-label="Play video: Clark&#x27;s Cutting Board Oil on Turned Cedar">
+        <img src="https://i.ytimg.com/vi/GPPQ7jaONtw/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
+        <span class="play" aria-hidden="true"></span>
+      </button>
+      <div class="body">
+        <h3>Clark&#x27;s Cutting Board Oil</h3>
+        <a class="buy" href="https://link.amazon/B08nuECgY" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Clark&#x27;s Cutting Board Oil on Amazon" data-goatcounter-click="Amazon click: Clark&#x27;s Cutting Board Oil" data-goatcounter-title="youtu.be/GPPQ7jaONtw"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
+      </div>
+    </article>
+    <article class="card" data-cat="Woodworking" data-q="6&quot; bar clamps orange 6 inch bar clamps: real use on a live edge walnut board">
+      <button class="thumb" data-v="_rSHtHmbcPU" aria-label="Play video: Orange 6 Inch Bar Clamps: Real Use on a Live Edge Walnut Board">
+        <img src="https://i.ytimg.com/vi/_rSHtHmbcPU/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
+        <span class="play" aria-hidden="true"></span>
+      </button>
+      <div class="body">
+        <h3>6&quot; Bar Clamps</h3>
+        <a class="buy" href="https://link.amazon/B007scMlm" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy 6&quot; Bar Clamps on Amazon" data-goatcounter-click="Amazon click: 6&quot; Bar Clamps" data-goatcounter-title="youtu.be/_rSHtHmbcPU"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Tech" data-q="ideal telemaster crimp kit ideal telemaster crimp kit: cut, strip and crimp cat6 cable">
@@ -266,16 +325,6 @@
         <a class="buy" href="https://link.amazon/B01FYwe4N" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy 5&quot; Heavy Duty Locking Casters on Amazon" data-goatcounter-click="Amazon click: 5&quot; Heavy Duty Locking Casters" data-goatcounter-title="youtu.be/HZZfiKM9GbY"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
-    <article class="card" data-cat="Woodworking" data-q="jorgensen no.101 mini block plane tiny plane, clean walnut edges | jorgensen no.101 mini block plane">
-      <button class="thumb" data-v="5KyiI4gwKDg" aria-label="Play video: Tiny Plane, Clean Walnut Edges | Jorgensen No.101 Mini Block Plane">
-        <img src="https://i.ytimg.com/vi/5KyiI4gwKDg/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
-        <span class="play" aria-hidden="true"></span>
-      </button>
-      <div class="body">
-        <h3>Jorgensen No.101 Mini Block Plane</h3>
-        <a class="buy" href="https://link.amazon/B01kMSAeU" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Jorgensen No.101 Mini Block Plane on Amazon" data-goatcounter-click="Amazon click: Jorgensen No.101 Mini Block Plane" data-goatcounter-title="youtu.be/5KyiI4gwKDg"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
-      </div>
-    </article>
     <article class="card" data-cat="Shop" data-q="phomemo m110 label maker phomemo m110 label maker: 3 years organizing my garage tools">
       <button class="thumb" data-v="r6eMhEB7Vzc" aria-label="Play video: Phomemo M110 Label Maker: 3 Years Organizing My Garage Tools">
         <img src="https://i.ytimg.com/vi/r6eMhEB7Vzc/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
@@ -294,16 +343,6 @@
       <div class="body">
         <h3>Fortistrap Ratchet Straps, 4 Pack</h3>
         <a class="buy" href="https://www.amazon.com/dp/B0H7MK64Z7?tag=javlonismatov-20" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Fortistrap Ratchet Straps, 4 Pack on Amazon" data-goatcounter-click="Amazon click: Fortistrap Ratchet Straps, 4 Pack" data-goatcounter-title="youtu.be/jOT8th1jyUU"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
-      </div>
-    </article>
-    <article class="card" data-cat="Woodworking" data-q="16 gauge 2&quot; finish nails, 30,000 pack 16 gauge 2&quot; finish nails, 30,000 pack: shop test">
-      <button class="thumb" data-v="VYBkuKFMLvk" aria-label="Play video: 16 Gauge 2&quot; Finish Nails, 30,000 Pack: Shop Test">
-        <img src="https://i.ytimg.com/vi/VYBkuKFMLvk/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
-        <span class="play" aria-hidden="true"></span>
-      </button>
-      <div class="body">
-        <h3>16 Gauge 2&quot; Finish Nails, 30,000 Pack</h3>
-        <a class="buy" href="https://link.amazon/B0azKnKep" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy 16 Gauge 2&quot; Finish Nails, 30,000 Pack on Amazon" data-goatcounter-click="Amazon click: 16 Gauge 2&quot; Finish Nails, 30,000 Pack" data-goatcounter-title="youtu.be/VYBkuKFMLvk"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Home" data-q="8&quot; heavy duty gate wheel 8&quot; heavy duty gate wheel: install in the field &amp; result">
@@ -356,16 +395,6 @@
         <a class="buy" href="https://link.amazon/B00k8o7GH" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Fingerprint Lock with App on Amazon" data-goatcounter-click="Amazon click: Fingerprint Lock with App" data-goatcounter-title="youtu.be/R85hp9QzYfw"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
-    <article class="card" data-cat="Woodworking" data-q="dewalt 16-gauge finish nailer dewalt 16-gauge pneumatic finish nailer: setup &amp; shop test">
-      <button class="thumb" data-v="pBscAYe1viU" aria-label="Play video: DeWalt 16-Gauge Pneumatic Finish Nailer: Setup &amp; Shop Test">
-        <img src="https://i.ytimg.com/vi/pBscAYe1viU/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
-        <span class="play" aria-hidden="true"></span>
-      </button>
-      <div class="body">
-        <h3>DeWalt 16-Gauge Finish Nailer</h3>
-        <a class="buy" href="https://link.amazon/B0eFiq5wI" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy DeWalt 16-Gauge Finish Nailer on Amazon" data-goatcounter-click="Amazon click: DeWalt 16-Gauge Finish Nailer" data-goatcounter-title="youtu.be/pBscAYe1viU"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
-      </div>
-    </article>
     <article class="card" data-cat="Home" data-q="indoor hdtv antenna indoor hdtv antenna: unboxing and setup">
       <button class="thumb" data-v="HlRO0uveg30" aria-label="Play video: Indoor HDTV Antenna: Unboxing and Setup">
         <img src="https://i.ytimg.com/vi/HlRO0uveg30/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
@@ -374,16 +403,6 @@
       <div class="body">
         <h3>Indoor HDTV Antenna</h3>
         <a class="buy" href="https://link.amazon/B0g70vvCG" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Indoor HDTV Antenna on Amazon" data-goatcounter-click="Amazon click: Indoor HDTV Antenna" data-goatcounter-title="youtu.be/HlRO0uveg30"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
-      </div>
-    </article>
-    <article class="card" data-cat="Woodworking" data-q="wen la164k keyed drill chuck, mt2 wen la164k keyed drill chuck with mt2 taper on my lathe">
-      <button class="thumb" data-v="q4TcK-FL-iI" aria-label="Play video: WEN LA164K Keyed Drill Chuck with MT2 Taper on My Lathe">
-        <img src="https://i.ytimg.com/vi/q4TcK-FL-iI/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
-        <span class="play" aria-hidden="true"></span>
-      </button>
-      <div class="body">
-        <h3>WEN LA164K Keyed Drill Chuck, MT2</h3>
-        <a class="buy" href="https://link.amazon/B01NpkjCS" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy WEN LA164K Keyed Drill Chuck, MT2 on Amazon" data-goatcounter-click="Amazon click: WEN LA164K Keyed Drill Chuck, MT2" data-goatcounter-title="youtu.be/q4TcK-FL-iI"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Home" data-q="self-adhesive suede fabric self-adhesive suede fabric: fixing a worn chair seat">
@@ -416,16 +435,6 @@
         <a class="buy" href="https://link.amazon/B0hxMfvGm" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Petbank Automatic Fish Feeder on Amazon" data-goatcounter-click="Amazon click: Petbank Automatic Fish Feeder" data-goatcounter-title="youtu.be/TUn5VckAT7U"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
-    <article class="card" data-cat="Woodworking" data-q="clark&#x27;s cutting board oil clark&#x27;s cutting board oil on turned cedar">
-      <button class="thumb" data-v="GPPQ7jaONtw" aria-label="Play video: Clark&#x27;s Cutting Board Oil on Turned Cedar">
-        <img src="https://i.ytimg.com/vi/GPPQ7jaONtw/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
-        <span class="play" aria-hidden="true"></span>
-      </button>
-      <div class="body">
-        <h3>Clark&#x27;s Cutting Board Oil</h3>
-        <a class="buy" href="https://link.amazon/B08nuECgY" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy Clark&#x27;s Cutting Board Oil on Amazon" data-goatcounter-click="Amazon click: Clark&#x27;s Cutting Board Oil" data-goatcounter-title="youtu.be/GPPQ7jaONtw"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
-      </div>
-    </article>
     <article class="card" data-cat="Tech" data-q="asus dual rtx 5060 ti 16gb asus dual rtx 5060 ti 16gb: unboxing and install">
       <button class="thumb" data-v="SN-jYWgUmgU" aria-label="Play video: ASUS Dual RTX 5060 Ti 16GB: Unboxing and Install">
         <img src="https://i.ytimg.com/vi/SN-jYWgUmgU/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
@@ -434,16 +443,6 @@
       <div class="body">
         <h3>ASUS Dual RTX 5060 Ti 16GB</h3>
         <a class="buy" href="https://link.amazon/B08GdRcWp" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy ASUS Dual RTX 5060 Ti 16GB on Amazon" data-goatcounter-click="Amazon click: ASUS Dual RTX 5060 Ti 16GB" data-goatcounter-title="youtu.be/SN-jYWgUmgU"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
-      </div>
-    </article>
-    <article class="card" data-cat="Woodworking" data-q="6&quot; bar clamps orange 6 inch bar clamps: real use on a live edge walnut board">
-      <button class="thumb" data-v="_rSHtHmbcPU" aria-label="Play video: Orange 6 Inch Bar Clamps: Real Use on a Live Edge Walnut Board">
-        <img src="https://i.ytimg.com/vi/_rSHtHmbcPU/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
-        <span class="play" aria-hidden="true"></span>
-      </button>
-      <div class="body">
-        <h3>6&quot; Bar Clamps</h3>
-        <a class="buy" href="https://link.amazon/B007scMlm" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy 6&quot; Bar Clamps on Amazon" data-goatcounter-click="Amazon click: 6&quot; Bar Clamps" data-goatcounter-title="youtu.be/_rSHtHmbcPU"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
     <article class="card" data-cat="Tech" data-q="anker laptop power bank anker laptop power bank review: display and travel use">

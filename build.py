@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 products = json.loads((ROOT / "products.json").read_text(encoding="utf-8"))
 products.sort(key=lambda p: p["date"], reverse=True)  # newest first...
-products.sort(key=lambda p: p.get("pin", 999))  # ...then pinned ones on top, in pin order (stable sort)
+products.sort(key=lambda p: (p.get("pin", 999), p["cat"] != "Woodworking"))  # ...pinned on top, then Woodworking, then the rest
 CATS = ["Woodworking", "Shop", "Tech", "Car", "Home"]
 LABEL = {"Woodworking": "Woodworking", "Shop": "Shop & Garage", "Tech": "Tech", "Car": "Car", "Home": "Home"}
 e = html.escape
@@ -22,10 +22,10 @@ def card(p):
     return f"""    <article class="card" data-cat="{p['cat']}" data-q="{e((p['name'] + ' ' + p['video_title']).lower())}">
       <button class="thumb" data-v="{v}" aria-label="Play video: {e(p['video_title'])}">
         <img src="https://i.ytimg.com/vi/{v}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
-        <span class="play" aria-hidden="true"></span>{'<span class="pin">📌 Top pick</span>' if p.get('pin') else ''}
+        <span class="play" aria-hidden="true"></span>
       </button>
       <div class="body">
-        <h3>{e(p['name'])}</h3>
+        <h3>{'<span class="pin" title="Top pick">📌</span> ' if p.get('pin') else ''}{e(p['name'])}</h3>
         <a class="buy" href="{e(p['link'])}" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy {e(p['name'])} on Amazon" data-goatcounter-click="Amazon click: {e(p['name'])}" data-goatcounter-title="youtu.be/{v}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>"""
