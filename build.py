@@ -50,13 +50,14 @@ def my_cards():
     for it in items:
         link = links.get(mode, {}).get(it["id"])
         price = f"${it['price_cents'] / 100:,.0f}"
-        track = f'data-goatcounter-click="Shop: {e(it["short"])}" data-goatcounter-title="Stripe (my items)"'
+        page = f"handmade/{it['id']}"   # its own page (Cloudflare serves handmade/<id>.html at this path)
+        item_page(it, link, price)
+        track = f'data-goatcounter-click="Open item page: {e(it["short"])}" data-goatcounter-title="card Buy button"'
         if it.get("sold"):
-            btn = '<span class="buy mybuy sold"><span>Sold</span></span>'
+            btn = f'<a class="buy mybuy sold" href="{page}"><span>Sold</span></a>'
         else:
-            href = link["url"] if link else f"mailto:shop@jaysmarti.com?subject={e(it['short'])}"
-            btn = (f'<a class="buy mybuy" href="{e(href)}" target="_blank" rel="noopener" title="Buy from Jay" '
-                   f'aria-label="Buy {e(it["short"])} from Jay, {price}" {track}>'
+            btn = (f'<a class="buy mybuy" href="{page}" title="See details and buy from Jay" '
+                   f'aria-label="See details and buy {e(it["short"])}, {price}" {track}>'
                    f'<img src="img/logo-48.png" alt="" width="22" height="22"><span>Buy</span></a>')
         if it.get("video"):  # same play-on-tap / hover preview as the product cards, my photo as the cover
             media = (f'<button class="thumb" data-v="{e(it["video"])}" aria-label="Play video: {e(it["short"])}">'
@@ -69,11 +70,139 @@ def my_cards():
         out.append(f"""    <article class="card" data-cat="{e(it.get('cat', 'Woodworking'))}" data-q="{q}">
       {media}
       <div class="body">
-        <h3 title="{e(it['description'])}">{e(it['short'])}, {price}</h3>
+        <h3 title="{e(it['description'])}"><a class="itemlink" href="{page}">{e(it['short'])}, {price}</a></h3>
         {btn}
       </div>
     </article>""")
     return "\n".join(out)
+
+
+def item_page(it, link, price):
+    """handmade/<id>.html: photos, video, details, shipping/returns and the Stripe Buy button for one item."""
+    folder = f"/img/handmade/{it['id']}/"
+    photos = [folder + p for p in it.get("photos", [])] or ["/" + it["photo"]]
+    thumbs = "".join(f'<button type="button" data-src="{p}"{" class=on" if i == 0 else ""} aria-label="Photo {i + 1}">'
+                     f'<img src="{p}" alt="" loading="lazy" width="160" height="74"></button>' for i, p in enumerate(photos))
+    if it.get("sold"):
+        buy = '<span class="bigbuy sold">Sold</span>'
+    else:
+        href = link["url"] if link else f"mailto:shop@jaysmarti.com?subject={e(it['short'])}"
+        buy = (f'<a class="bigbuy" href="{e(href)}" data-goatcounter-click="Stripe checkout: {e(it["short"])}" '
+               f'data-goatcounter-title="item page"><img src="/img/logo-48.png" alt="" width="28" height="28">'
+               f'Buy now, {price}</a>')
+    feats = "".join(f"<li>{e(f)}</li>" for f in it.get("features", []))
+    specs = "".join(f"<tr><th>{e(k)}</th><td>{e(v)}</td></tr>" for k, v in it.get("specs", []))
+    video = (f'<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{e(it["video"])}" title="Video: {e(it["short"])}" '
+             f'loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>') if it.get("video") else ""
+    ld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": it["name"], "description": it["description"],
+                     "image": ["https://jaysmarti.com" + p for p in photos], "brand": {"@type": "Brand", "name": "Jay Smarti"},
+                     "offers": {"@type": "Offer", "price": f"{it['price_cents'] / 100:.2f}", "priceCurrency": "USD",
+                                "availability": "https://schema.org/" + ("SoldOut" if it.get("sold") else "InStock"),
+                                "url": f"https://jaysmarti.com/handmade/{it['id']}",
+                                "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": 0, "currency": "USD"},
+                                                    "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "US"}}}})
+    html_ = f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(it['name'])} · {price} · Jay Smarti</title>
+<meta name="description" content="{e(it['description'])}">
+<meta property="og:title" content="{e(it['name'])}, {price}">
+<meta property="og:description" content="{e(it['description'])}">
+<meta property="og:image" content="https://jaysmarti.com{photos[0]}">
+<link rel="canonical" href="https://jaysmarti.com/handmade/{it['id']}">
+<link rel="icon" type="image/png" sizes="48x48" href="/img/logo-48.png">
+<script>try {{ var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; }} catch (e) {{}}</script>
+<script type="application/ld+json">{ld}</script>
+<style>
+  :root {{ --bg: #e9e0d4; --card: #f4ede4; --text: #2b241e; --muted: #6f6357; --accent: #8b2f3a; --ring: #d8ccbd;
+          --shadow: 0 2px 10px rgba(60, 40, 20, .10); }}
+  @media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ --bg: #1f1a16; --card: #2c2520; --text: #f1e9e0;
+          --muted: #b3a597; --accent: #e0909a; --ring: #3d342d; --shadow: 0 2px 10px rgba(0, 0, 0, .35); }} }}
+  :root[data-theme="dark"] {{ --bg: #1f1a16; --card: #2c2520; --text: #f1e9e0; --muted: #b3a597; --accent: #e0909a;
+          --ring: #3d342d; --shadow: 0 2px 10px rgba(0, 0, 0, .35); }}
+  * {{ box-sizing: border-box; }}
+  body {{ margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.5; }}
+  main {{ max-width: 1080px; margin: 0 auto; padding: 14px 16px 30px; }}
+  .back {{ display: inline-block; color: var(--muted); text-decoration: none; font-size: .9rem; padding: 8px 0 12px; }}
+  .back:hover {{ color: var(--text); }}
+  .wrap {{ display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: start; }}
+  @media (max-width: 820px) {{ .wrap {{ grid-template-columns: 1fr; }} }}
+  .main-photo {{ width: 100%; aspect-ratio: 1600 / 739; object-fit: cover; border-radius: 14px; display: block; box-shadow: var(--shadow); background: #000; }}
+  .thumbs {{ display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; }}
+  .thumbs button {{ flex: none; padding: 0; border: 2px solid transparent; border-radius: 8px; background: none; cursor: pointer; }}
+  .thumbs button.on {{ border-color: var(--accent); }}
+  .thumbs img {{ width: 96px; height: 44px; object-fit: cover; border-radius: 6px; display: block; }}
+  .video {{ margin-top: 14px; max-width: 360px; aspect-ratio: 9 / 16; }}
+  .video iframe {{ width: 100%; height: 100%; border: 0; border-radius: 14px; }}
+  .info {{ background: var(--card); border: 1px solid var(--ring); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }}
+  .cat {{ font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }}
+  h1 {{ font-size: 1.35rem; margin: 4px 0 6px; line-height: 1.25; }}
+  .price {{ font-size: 1.6rem; font-weight: 800; margin: 0; }}
+  .ship {{ color: var(--muted); font-size: .9rem; margin: 0 0 14px; }}
+  .bigbuy {{ display: flex; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(#2e9a4f, #1f7a3a);
+            color: #fff; font-weight: 800; font-size: 1.05rem; text-decoration: none; border-radius: 999px; padding: 12px 18px; min-height: 52px; }}
+  .bigbuy img {{ border-radius: 50%; background: #fff; }}
+  .bigbuy:hover {{ filter: brightness(1.06); }}
+  .bigbuy.sold {{ background: #888; }}
+  .note {{ text-align: center; color: var(--muted); font-size: .78rem; margin: 8px 0 0; }}
+  h2 {{ font-size: 1rem; margin: 18px 0 6px; }}
+  ul {{ margin: 0; padding-left: 20px; }} li {{ margin: 3px 0; }}
+  table {{ border-collapse: collapse; width: 100%; font-size: .92rem; }}
+  th, td {{ text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--ring); vertical-align: top; }}
+  th {{ width: 32%; color: var(--muted); font-weight: 600; }}
+  p {{ margin: 0 0 8px; }}
+  a {{ color: var(--accent); }}
+  footer {{ text-align: center; color: var(--muted); font-size: .76rem; padding: 0 16px 30px; }}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">&larr; All products</a>
+  <div class="wrap">
+    <div>
+      <img class="main-photo" id="main" src="{photos[0]}" alt="{e(it['name'])}, made by Jay" width="1600" height="739">
+      <div class="thumbs">{thumbs}</div>
+      {video}
+    </div>
+    <div class="info">
+      <span class="cat">Handmade by Jay{' · One of a kind' if it.get('one_of_a_kind') else ''}</span>
+      <h1>{e(it['name'])}</h1>
+      <p class="price">{price}</p>
+      <p class="ship">Free shipping in the US</p>
+      {buy}
+      <p class="note">Secure checkout by Stripe. Cards, Apple Pay, Google Pay and more.</p>
+      <h2>About this board</h2>
+      <p>{e(it.get('intro', it['description']))}</p>
+      <ul>{feats}</ul>
+      <h2>Details</h2>
+      <table>{specs}</table>
+      <h2>Care</h2>
+      <p>{e(it.get('care', ''))}</p>
+      <h2>Shipping and returns</h2>
+      <p>Ships within 3-5 business days, then about 5-10 business days in transit. US addresses only.</p>
+      <p>Returns within 30 days of delivery, in unused condition. The buyer pays return shipping; refund once it's back with me.</p>
+      <h2>Questions?</h2>
+      <p>Email me: <a href="mailto:shop@jaysmarti.com?subject={e(it['short'])}">shop@jaysmarti.com</a></p>
+    </div>
+  </div>
+</main>
+<footer>Made and sold by Jay, Charlotte, NC. <a href="/">jaysmarti.com</a></footer>
+<script>
+  document.querySelectorAll('.thumbs button').forEach(function (b) {{
+    b.addEventListener('click', function () {{
+      document.getElementById('main').src = b.dataset.src;
+      document.querySelectorAll('.thumbs button').forEach(function (x) {{ x.classList.toggle('on', x === b); }});
+    }});
+  }});
+</script>
+<script data-goatcounter="https://jaysmarti.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
+"""
+    (ROOT / "handmade").mkdir(exist_ok=True)
+    (ROOT / "handmade" / f"{it['id']}.html").write_text(html_, encoding="utf-8")
 
 
 tpl = (ROOT / "index.template.html").read_text(encoding="utf-8")

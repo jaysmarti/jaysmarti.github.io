@@ -1,14 +1,29 @@
 [
   {
     "id": "endgrain-walnut-board",
+    "cat": "Handmade",
     "name": "End Grain Walnut Cutting Board with Maple Inlay",
     "short": "End Grain Walnut Cutting Board",
-    "photo": "img/work-endgrain-board.jpg",
-    "video": "u3ToC1-N0NE",
-    "description": "Heavy end grain walnut board with a maple brick-pattern inlay. Juice groove, hand grips on both ends, 4 non-slip feet. 23 x 14.5 x 1.75 in. Finished with food-safe mineral oil and beeswax. One of a kind: you get the board in the photos.",
     "price_cents": 24900,
-    "image": "https://jaysmarti.com/img/work-endgrain-board.jpg",
     "one_of_a_kind": true,
-    "cat": "Handmade"
+    "photo": "img/work-endgrain-board.jpg",
+    "photos": ["01.jpg", "02.jpg", "03.jpg", "04.jpg", "05.jpg", "06.jpg", "07.jpg", "08.jpg", "09.jpg"],
+    "video": "u3ToC1-N0NE",
+    "image": "https://jaysmarti.com/img/work-endgrain-board.jpg",
+    "description": "Heavy end grain walnut board with a maple brick-pattern inlay. Juice groove, hand grips on both ends, 4 non-slip feet. 23 x 14.5 x 1.75 in. Finished with food-safe mineral oil and beeswax. One of a kind: you get the board in the photos.",
+    "intro": "A heavy end grain cutting board made from black walnut, with thin maple lines running through it in a brick pattern. I made it in my shop in Charlotte, NC. Every board has its own grain, so the one you get is the one in these photos.",
+    "features": [
+      "End grain: the knife goes between the wood fibers, so it's easier on your knife edge and hides cut marks",
+      "Juice groove around the top to catch drips from meat and fruit",
+      "Hand grips cut into both ends, easy to pick up",
+      "4 metal and rubber feet keep it from sliding and let air under it"
+    ],
+    "specs": [
+      ["Size", "23 x 14.5 inches, 1.75 inches thick"],
+      ["Wood", "Black walnut, maple"],
+      ["Finish", "Food-safe mineral oil + beeswax"],
+      ["Made", "By hand, one at a time, in Charlotte, NC"]
+    ],
+    "care": "Hand wash, dry it standing on its edge, oil it once a month. No dishwasher, don't soak it."
   }
 ]
