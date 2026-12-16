@@ -12,8 +12,8 @@ ROOT = Path(__file__).parent
 products = json.loads((ROOT / "products.json").read_text(encoding="utf-8"))
 products.sort(key=lambda p: p["date"], reverse=True)  # newest first...
 products.sort(key=lambda p: (p.get("pin", 999), p["cat"] != "Woodworking"))  # ...pinned on top, then Woodworking, then the rest
-CATS = ["Woodworking", "Shop", "Tech", "Car", "Home"]
-LABEL = {"Woodworking": "Woodworking", "Shop": "Shop & Garage", "Tech": "Tech", "Car": "Car", "Home": "Home"}
+CATS = ["Handmade", "Woodworking", "Shop", "Tech", "Car", "Home"]
+LABEL = {"Handmade": "Handmade", "Woodworking": "Woodworking", "Shop": "Shop & Garage", "Tech": "Tech", "Car": "Car", "Home": "Home"}
 e = html.escape
 
 
