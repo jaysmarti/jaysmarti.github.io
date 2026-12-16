@@ -31,9 +31,11 @@ def card(p):
     </article>"""
 
 
+mine = [{"cat": i.get("cat", "Woodworking")} for i in json.loads((ROOT / "shop.json").read_text(encoding="utf-8"))]
+counted = products + mine  # my handmade items sit in the same grid, so they count in the chips and the search box
 chips = '<button class="chip on" data-f="all">All</button>' + "".join(
-    f'<button class="chip" data-f="{c}">{LABEL[c]} <small>{sum(p["cat"] == c for p in products)}</small></button>'
-    for c in CATS if any(p["cat"] == c for p in products))
+    f'<button class="chip" data-f="{c}">{LABEL[c]} <small>{sum(p["cat"] == c for p in counted)}</small></button>'
+    for c in CATS if any(p["cat"] == c for p in counted))
 
 def my_cards():
     """Cards for my own handmade items (shop.json), same look as the product cards, Buy button with my logo.
@@ -63,7 +65,8 @@ def my_cards():
         else:
             media = (f'<a class="mythumb" href="{e(it["photo"])}" target="_blank" rel="noopener">'
                      f'<img src="{e(it["photo"])}" alt="{e(it["name"])}, made by Jay" width="960" height="444"></a>')
-        out.append(f"""    <article class="card">
+        q = e((it["short"] + " " + it["name"] + " handmade walnut cutting board").lower())
+        out.append(f"""    <article class="card" data-cat="{e(it.get('cat', 'Woodworking'))}" data-q="{q}">
       {media}
       <div class="body">
         <h3 title="{e(it['description'])}">{e(it['short'])}, {price}</h3>
@@ -74,7 +77,7 @@ def my_cards():
 
 
 tpl = (ROOT / "index.template.html").read_text(encoding="utf-8")
-out = tpl.replace("{{COUNT}}", str(len(products))).replace("{{CHIPS}}", chips).replace(
+out = tpl.replace("{{COUNT}}", str(len(counted))).replace("{{CHIPS}}", chips).replace(
     "{{CARDS}}", "\n".join(card(p) for p in products)).replace("{{MY_CARDS}}", my_cards())
 assert "{{" not in out
 (ROOT / "index.html").write_text(out, encoding="utf-8")
