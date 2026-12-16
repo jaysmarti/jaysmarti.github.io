@@ -95,6 +95,14 @@
           border-radius: 999px; padding: 12px 9px; font-size: .92rem; }
   .etsy:hover { filter: brightness(1.06); }
   .shopbuy { background: #1f7a3a; }
+  /* Handmade cards: same look as the product cards, photo instead of a video, my logo on the Buy button */
+  .mygrid { max-width: 1180px; margin: 0 auto; grid-template-columns: repeat(auto-fit, minmax(230px, 300px)); justify-content: center; }
+  .mythumb { display: block; aspect-ratio: 16 / 9; background: #000; }
+  .mythumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mygrid .card .body h3 small { display: block; font-weight: 800; font-size: .95rem; margin-top: 3px; }
+  .mybuy { background: linear-gradient(#2e9a4f, #1f7a3a); color: #fff; }
+  .mybuy img { width: 22px; height: 22px; border-radius: 50%; margin: 1px 0 3px; background: #fff; }
+  .mybuy.sold { background: #888; pointer-events: none; }
   .price { font-size: 1.25rem; font-weight: 800; margin: 2px 0 8px; }
   .terms { color: var(--muted); font-size: .74rem; line-height: 1.5; margin: 8px 0 0; }
   .terms a { color: inherit; }
@@ -132,19 +140,18 @@
 <button id="theme" type="button" aria-label="Switch light or dark mode" title="Light / dark"><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
 
 <section class="work" id="work">
-  <h2>Made in my shop</h2>
-  <p class="disc">Handmade by me in my shop in Charlotte, NC. Buy direct from me.</p>
-  <div class="work-card">
-    <img src="img/work-endgrain-board.jpg" alt="End grain walnut cutting board with maple inlay, made by Jay" fetchpriority="high" width="960" height="444">
-    <div class="body">
-      <span class="cat">Handmade</span>
-      <h3>End grain walnut cutting board with maple inlay</h3>
-      <p class="watch" style="text-align:left;padding:0">Juice groove, hand grips on both ends, non-slip feet. 23 x 14.5 x 1.75 in, black walnut and maple, finished with food-safe mineral oil and beeswax. One of a kind: you get the board in the photo.</p>
-      <p class="price">$249 <small style="font-weight:600;font-size:.8rem;color:var(--muted)">free US shipping</small></p>
-      <a class="etsy shopbuy" href="https://buy.stripe.com/6oU28q8toeBjfHI7NO7Re00" target="_blank" rel="noopener" data-goatcounter-click="Shop: end grain board" data-goatcounter-title="Stripe (Made in my shop)">Buy now, $249</a>
-      <p class="terms">Ships within 3-5 business days, then 5-10 days in transit (US only). Returns within 30 days of delivery in unused condition; buyer pays return shipping, refund once it's back. Care: hand wash, dry on its edge, oil monthly. Questions: <a href="mailto:shop@jaysmarti.com">shop@jaysmarti.com</a></p>
-    </div>
+  <h2>Shop my handmade items</h2>
+  <p class="disc">Made by me in my shop in Charlotte, NC. Buy direct from me, free US shipping.</p>
+  <div class="grid mygrid">
+    <article class="card">
+      <a class="mythumb" href="img/work-endgrain-board.jpg" target="_blank" rel="noopener"><img src="img/work-endgrain-board.jpg" alt="End Grain Walnut Cutting Board with Maple Inlay, made by Jay" width="960" height="444"></a>
+      <div class="body">
+        <h3 title="Heavy end grain walnut board with a maple brick-pattern inlay. Juice groove, hand grips on both ends, 4 non-slip feet. 23 x 14.5 x 1.75 in. Finished with food-safe mineral oil and beeswax. One of a kind: you get the board in the photos.">End grain walnut cutting board<small>$249 · free shipping</small></h3>
+        <a class="buy mybuy" href="https://buy.stripe.com/6oU28q8toeBjfHI7NO7Re00" target="_blank" rel="noopener" title="Buy from Jay" aria-label="Buy End grain walnut cutting board from Jay, $249" data-goatcounter-click="Shop: End grain walnut cutting board" data-goatcounter-title="Stripe (my items)"><img src="img/logo-48.png" alt="" width="22" height="22"><span>Buy</span></a>
+      </div>
+    </article>
   </div>
+  <p class="terms" style="text-align:center;max-width:640px;margin:10px auto 0">Ships within 3-5 business days, then 5-10 days in transit (US only). Returns within 30 days of delivery in unused condition; buyer pays return shipping. Questions: <a href="mailto:shop@jaysmarti.com">shop@jaysmarti.com</a></p>
 </section>
 
 <section class="shop" id="picks">
@@ -613,7 +620,7 @@
     thumbs.forEach(function (b) { io.observe(b); });
   }
   // Category chips + search.
-  var cat = 'all', q = document.getElementById('q'), cards = document.querySelectorAll('.card');
+  var cat = 'all', q = document.getElementById('q'), cards = document.querySelectorAll('#picks .card');
   function apply() {
     var t = q.value.trim().toLowerCase(), n = 0;
     cards.forEach(function (c) {

@@ -35,24 +35,40 @@ chips = '<button class="chip on" data-f="all">All</button>' + "".join(
     f'<button class="chip" data-f="{c}">{LABEL[c]} <small>{sum(p["cat"] == c for p in products)}</small></button>'
     for c in CATS if any(p["cat"] == c for p in products))
 
-def board_buy():
-    """Stripe Buy button for the handmade board. Uses the LIVE link from shop_links.json; until one exists the
-    button emails shop@ instead (a sandbox link must never go on the public site). `python build.py --test`
-    uses the sandbox link for a local preview only: don't push that build."""
+def my_cards():
+    """Cards for my own handmade items (shop.json), same look as the product cards, Buy button with my logo.
+    Uses the LIVE Stripe link from shop_links.json; without one the button emails shop@ (a sandbox link must never
+    go on the public site). "sold": true in shop.json greys the button out. `python build.py --test` uses the
+    sandbox links for a local preview only: don't push that build."""
     import sys
+    items = json.loads((ROOT / "shop.json").read_text(encoding="utf-8"))
     links = json.loads((ROOT / "shop_links.json").read_text(encoding="utf-8")) if (ROOT / "shop_links.json").exists() else {}
     mode = "test" if "--test" in sys.argv else "live"
-    item = links.get(mode, {}).get("endgrain-walnut-board")
-    track = 'data-goatcounter-click="Shop: end grain board" data-goatcounter-title="Stripe (Made in my shop)"'
-    if item:
-        return f'<a class="etsy shopbuy" href="{e(item["url"])}" target="_blank" rel="noopener" {track}>Buy now, $249</a>'
-    return (f'<a class="etsy shopbuy" href="mailto:shop@jaysmarti.com?subject=End%20grain%20walnut%20board" {track}>'
-            'Email me to buy it</a>')
+    out = []
+    for it in items:
+        link = links.get(mode, {}).get(it["id"])
+        price = f"${it['price_cents'] / 100:,.0f}"
+        track = f'data-goatcounter-click="Shop: {e(it["short"])}" data-goatcounter-title="Stripe (my items)"'
+        if it.get("sold"):
+            btn = '<span class="buy mybuy sold"><span>Sold</span></span>'
+        else:
+            href = link["url"] if link else f"mailto:shop@jaysmarti.com?subject={e(it['short'])}"
+            btn = (f'<a class="buy mybuy" href="{e(href)}" target="_blank" rel="noopener" title="Buy from Jay" '
+                   f'aria-label="Buy {e(it["short"])} from Jay, {price}" {track}>'
+                   f'<img src="img/logo-48.png" alt="" width="22" height="22"><span>Buy</span></a>')
+        out.append(f"""    <article class="card">
+      <a class="mythumb" href="{e(it['photo'])}" target="_blank" rel="noopener"><img src="{e(it['photo'])}" alt="{e(it['name'])}, made by Jay" width="960" height="444"></a>
+      <div class="body">
+        <h3 title="{e(it['description'])}">{e(it['short'])}<small>{price} · free shipping</small></h3>
+        {btn}
+      </div>
+    </article>""")
+    return "\n".join(out)
 
 
 tpl = (ROOT / "index.template.html").read_text(encoding="utf-8")
 out = tpl.replace("{{COUNT}}", str(len(products))).replace("{{CHIPS}}", chips).replace(
-    "{{CARDS}}", "\n".join(card(p) for p in products)).replace("{{BOARD_BUY}}", board_buy())
+    "{{CARDS}}", "\n".join(card(p) for p in products)).replace("{{MY_CARDS}}", my_cards())
 assert "{{" not in out
 (ROOT / "index.html").write_text(out, encoding="utf-8")
 print("index.html:", len(products), "products")
