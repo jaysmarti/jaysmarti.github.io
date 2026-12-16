@@ -66,7 +66,7 @@ def my_cards():
         out.append(f"""    <article class="card">
       {media}
       <div class="body">
-        <h3 title="{e(it['description'])}">{e(it['short'])}<small>{price} · free shipping</small></h3>
+        <h3 title="{e(it['description'])}">{e(it['short'])}, {price}</h3>
         {btn}
       </div>
     </article>""")

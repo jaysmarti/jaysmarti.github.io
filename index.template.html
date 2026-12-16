@@ -96,10 +96,8 @@
   .etsy:hover { filter: brightness(1.06); }
   .shopbuy { background: #1f7a3a; }
   /* Handmade cards: same look as the product cards, photo instead of a video, my logo on the Buy button */
-  .mygrid { max-width: 1180px; margin: 0 auto; grid-template-columns: repeat(auto-fit, minmax(230px, 300px)); justify-content: center; }
   .mythumb { display: block; aspect-ratio: 16 / 9; background: #000; }
   .mythumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .mygrid .card .body h3 small { display: block; font-weight: 800; font-size: .95rem; margin-top: 3px; }
   .mybuy { background: linear-gradient(#2e9a4f, #1f7a3a); color: #fff; }
   .mybuy img { width: 22px; height: 22px; border-radius: 50%; margin: 1px 0 3px; background: #fff; }
   .mybuy.sold { background: #888; pointer-events: none; }
@@ -139,10 +137,10 @@
 </div>
 <button id="theme" type="button" aria-label="Switch light or dark mode" title="Light / dark"><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
 
-<section class="work" id="work">
+<section class="shop" id="work">
   <h2>Shop my handmade items</h2>
   <p class="disc">Made by me in my shop in Charlotte, NC. Buy direct from me, free US shipping.</p>
-  <div class="grid mygrid">
+  <div class="grid">
 {{MY_CARDS}}
   </div>
   <p class="terms" style="text-align:center;max-width:640px;margin:10px auto 0">Ships within 3-5 business days, then 5-10 days in transit (US only). Returns within 30 days of delivery in unused condition; buyer pays return shipping. Questions: <a href="mailto:shop@jaysmarti.com">shop@jaysmarti.com</a></p>
