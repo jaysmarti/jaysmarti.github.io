@@ -105,8 +105,8 @@
   .mybuy { background: linear-gradient(#2e9a4f, #1f7a3a); color: #fff; }
   .mybuy img { width: 22px; height: 22px; border-radius: 50%; margin: 1px 0 3px; background: #fff; }
   .mybuy.sold { background: #888; }
-  /* Handmade cards stand out from the Amazon picks: green outline + corner badge */
-  .card.mine { border-color: #2e9a4f; box-shadow: 0 0 0 1px #2e9a4f, var(--shadow); }
+  /* Handmade cards: corner badge; a full-width line separates them from the Amazon picks */
+  .sep { grid-column: 1 / -1; width: 100%; border: 0; border-top: 2px solid var(--ring); margin: 4px 0; }
   .card.mine .thumb, .card.mine .mythumb { position: relative; }
   .badge { position: absolute; left: 8px; top: 8px; z-index: 2; background: #1f7a3a; color: #fff; font-size: .72rem; font-weight: 800;
            padding: 3px 9px; border-radius: 999px; letter-spacing: .02em; box-shadow: 0 1px 4px rgba(0,0,0,.3); pointer-events: none; }
@@ -152,6 +152,7 @@
   </div>
   <div class="grid">
 {{MY_CARDS}}
+    <hr class="sep" id="sep">
 {{CARDS}}
   </div>
   <p class="none" id="none">Nothing found. Try another word.</p>
@@ -234,11 +235,13 @@
   // Category chips + search.
   var cat = 'all', q = document.getElementById('q'), cards = document.querySelectorAll('#picks .card');
   function apply() {
-    var t = q.value.trim().toLowerCase(), n = 0;
+    var t = q.value.trim().toLowerCase(), n = 0, mine = 0;
     cards.forEach(function (c) {
       var ok = (cat === 'all' || c.dataset.cat === cat) && (!t || c.dataset.q.indexOf(t) > -1);
-      c.style.display = ok ? '' : 'none'; if (ok) n++;
+      c.style.display = ok ? '' : 'none'; if (ok) { n++; if (c.classList.contains('mine')) mine++; }
     });
+    // Line between my handmade items and the Amazon picks: only when both groups are showing.
+    var sep = document.getElementById('sep'); if (sep) sep.style.display = (mine && n > mine) ? '' : 'none';
     document.getElementById('none').style.display = n ? 'none' : 'block';
   }
   document.querySelectorAll('.chip').forEach(function (b) {
