@@ -171,8 +171,11 @@ def clarity_report():
     if cache.exists() and time.time() - cache.stat().st_mtime < 3600:
         data = json.loads(cache.read_text(encoding="utf-8"))
     else:
-        r = requests.get("https://www.clarity.ms/export-data/api/v1/project-live-insights",
-                         params={"numOfDays": 3}, headers={"Authorization": f"Bearer {tok}"}, timeout=30)
+        try:
+            r = requests.get("https://www.clarity.ms/export-data/api/v1/project-live-insights",
+                             params={"numOfDays": 3}, headers={"Authorization": f"Bearer {tok}"}, timeout=60)
+        except requests.RequestException:
+            print("\nClarity: no answer (slow or down), try again later."); return
         if r.status_code == 429:
             print("\nClarity: daily limit reached (10 a day), try tomorrow."); return
         if r.status_code != 200:
