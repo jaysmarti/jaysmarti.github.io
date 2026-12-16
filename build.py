@@ -81,8 +81,8 @@ def item_page(it, link, price):
     """handmade/<id>.html: photos, video, details, shipping/returns and the Stripe Buy button for one item."""
     folder = f"/img/handmade/{it['id']}/"
     photos = [folder + p for p in it.get("photos", [])] or ["/" + it["photo"]]
-    thumbs = "".join(f'<button type="button" data-src="{p}"{" class=on" if i == 0 else ""} aria-label="Photo {i + 1}">'
-                     f'<img src="{p}" alt="" loading="lazy" width="160" height="74"></button>' for i, p in enumerate(photos))
+    thumbs = "".join(f'<button type="button" data-i="{i}" data-src="{p}"{" class=on" if i == 0 else ""} aria-label="Photo {i + 1}">'
+                     f'<img src="{p}" alt="" loading="lazy" width="64" height="64"></button>' for i, p in enumerate(photos))
     if it.get("sold"):
         buy = '<span class="bigbuy sold">Sold</span>'
     else:
@@ -117,11 +117,11 @@ def item_page(it, link, price):
 <script type="application/ld+json">{ld}</script>
 <style>
   :root {{ --bg: #e9e0d4; --card: #f4ede4; --text: #2b241e; --muted: #6f6357; --accent: #8b2f3a; --ring: #d8ccbd;
-          --shadow: 0 2px 10px rgba(60, 40, 20, .10); }}
+          --shadow: 0 2px 10px rgba(60, 40, 20, .10); --stage: #f6f3ef; }}
   @media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ --bg: #1f1a16; --card: #2c2520; --text: #f1e9e0;
-          --muted: #b3a597; --accent: #e0909a; --ring: #3d342d; --shadow: 0 2px 10px rgba(0, 0, 0, .35); }} }}
+          --muted: #b3a597; --accent: #e0909a; --ring: #3d342d; --shadow: 0 2px 10px rgba(0, 0, 0, .35); --stage: #2a2420; }} }}
   :root[data-theme="dark"] {{ --bg: #1f1a16; --card: #2c2520; --text: #f1e9e0; --muted: #b3a597; --accent: #e0909a;
-          --ring: #3d342d; --shadow: 0 2px 10px rgba(0, 0, 0, .35); }}
+          --ring: #3d342d; --shadow: 0 2px 10px rgba(0, 0, 0, .35); --stage: #2a2420; }}
   * {{ box-sizing: border-box; }}
   body {{ margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.5; }}
   main {{ max-width: 1080px; margin: 0 auto; padding: 14px 16px 30px; }}
@@ -131,11 +131,25 @@ def item_page(it, link, price):
   .wrap > div {{ min-width: 0; }}
   .info {{ position: sticky; top: 14px; }}
   @media (max-width: 820px) {{ .wrap {{ grid-template-columns: minmax(0, 1fr); }} .info {{ position: static; }} }}
-  .main-photo {{ width: 100%; height: auto; aspect-ratio: 1600 / 739; object-fit: cover; border-radius: 14px; display: block; box-shadow: var(--shadow); background: #000; }}
-  .thumbs {{ display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; min-width: 0; }}
-  .thumbs button {{ flex: none; padding: 0; border: 2px solid transparent; border-radius: 8px; background: none; cursor: pointer; }}
-  .thumbs button.on {{ border-color: var(--accent); }}
-  .thumbs img {{ width: 96px; height: 44px; object-fit: cover; border-radius: 6px; display: block; }}
+  /* Etsy-style gallery: thumbnail column on the left, whole photo on a light stage, round arrows */
+  .gallery {{ display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; }}
+  .stage {{ position: relative; aspect-ratio: 4 / 3; background: var(--stage); border-radius: 12px; overflow: hidden; touch-action: pan-y; }}
+  .main-photo {{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }}
+  .nav {{ position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0;
+         background: #fff; color: #222; box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; display: flex; align-items: center; justify-content: center; }}
+  .nav svg {{ width: 20px; height: 20px; }}
+  .nav:hover {{ background: #f3f3f3; }}
+  .prev {{ left: 12px; }} .next {{ right: 12px; }}
+  .count {{ position: absolute; right: 12px; bottom: 10px; background: rgba(0,0,0,.55); color: #fff; font-size: .75rem; padding: 2px 8px; border-radius: 999px; }}
+  .thumbs {{ display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-width: 0; height: 0; min-height: 100%; }}  /* as tall as the photo, scrolls past that */
+  .thumbs button {{ flex: none; padding: 0; border: 2px solid transparent; border-radius: 8px; background: none; cursor: pointer; opacity: .75; }}
+  .thumbs button.on {{ border-color: var(--text); opacity: 1; }}
+  .thumbs img {{ width: 60px; height: 60px; object-fit: cover; border-radius: 6px; display: block; }}
+  @media (max-width: 600px) {{
+    .gallery {{ grid-template-columns: minmax(0, 1fr); }}
+    .thumbs {{ order: 2; flex-direction: row; overflow-x: auto; overflow-y: hidden; height: auto; min-height: 0; }}
+    .nav {{ width: 38px; height: 38px; }}
+  }}
   .video {{ margin-top: 14px; max-width: 360px; aspect-ratio: 9 / 16; }}
   .video iframe {{ width: 100%; height: 100%; border: 0; border-radius: 14px; }}
   .info {{ background: var(--card); border: 1px solid var(--ring); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }}
@@ -164,8 +178,15 @@ def item_page(it, link, price):
   <a class="back" href="/">&larr; All products</a>
   <div class="wrap">
     <div>
-      <img class="main-photo" id="main" src="{photos[0]}" alt="{e(it['name'])}, made by Jay" width="1600" height="739">
-      <div class="thumbs">{thumbs}</div>
+      <div class="gallery">
+        <div class="thumbs">{thumbs}</div>
+        <div class="stage" id="stage">
+          <img class="main-photo" id="main" src="{photos[0]}" alt="{e(it['name'])}, made by Jay">
+          <button type="button" class="nav prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="nav next" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg></button>
+          <span class="count" id="count">1 / {len(photos)}</span>
+        </div>
+      </div>
       {video}
     </div>
     <div class="info">
@@ -192,12 +213,28 @@ def item_page(it, link, price):
 </main>
 <footer>Made and sold by Jay, Charlotte, NC. <a href="/">jaysmarti.com</a></footer>
 <script>
-  document.querySelectorAll('.thumbs button').forEach(function (b) {{
-    b.addEventListener('click', function () {{
-      document.getElementById('main').src = b.dataset.src;
-      document.querySelectorAll('.thumbs button').forEach(function (x) {{ x.classList.toggle('on', x === b); }});
+  (function () {{
+    var tb = Array.prototype.slice.call(document.querySelectorAll('.thumbs button')), cur = 0;
+    var main = document.getElementById('main'), count = document.getElementById('count'), stage = document.getElementById('stage');
+    function show(i) {{
+      cur = (i + tb.length) % tb.length;
+      main.src = tb[cur].dataset.src;
+      count.textContent = (cur + 1) + ' / ' + tb.length;
+      tb.forEach(function (x, k) {{ x.classList.toggle('on', k === cur); }});
+      tb[cur].scrollIntoView({{ block: 'nearest', inline: 'nearest' }});
+    }}
+    tb.forEach(function (b, k) {{ b.addEventListener('click', function () {{ show(k); }}); }});
+    document.querySelector('.prev').onclick = function () {{ show(cur - 1); }};
+    document.querySelector('.next').onclick = function () {{ show(cur + 1); }};
+    document.addEventListener('keydown', function (ev) {{ if (ev.key === 'ArrowLeft') show(cur - 1); if (ev.key === 'ArrowRight') show(cur + 1); }});
+    var x0 = null;   // swipe on phones
+    stage.addEventListener('touchstart', function (ev) {{ x0 = ev.touches[0].clientX; }}, {{ passive: true }});
+    stage.addEventListener('touchend', function (ev) {{
+      if (x0 === null) return; var dx = ev.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
     }});
-  }});
+    tb.slice(1).forEach(function (b) {{ var im = new Image(); im.src = b.dataset.src; }});   // preload so arrows feel instant
+  }})();
 </script>
 <script data-goatcounter="https://jaysmarti.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
