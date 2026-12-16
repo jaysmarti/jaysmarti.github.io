@@ -35,9 +35,24 @@ chips = '<button class="chip on" data-f="all">All</button>' + "".join(
     f'<button class="chip" data-f="{c}">{LABEL[c]} <small>{sum(p["cat"] == c for p in products)}</small></button>'
     for c in CATS if any(p["cat"] == c for p in products))
 
+def board_buy():
+    """Stripe Buy button for the handmade board. Uses the LIVE link from shop_links.json; until one exists the
+    button emails shop@ instead (a sandbox link must never go on the public site). `python build.py --test`
+    uses the sandbox link for a local preview only: don't push that build."""
+    import sys
+    links = json.loads((ROOT / "shop_links.json").read_text(encoding="utf-8")) if (ROOT / "shop_links.json").exists() else {}
+    mode = "test" if "--test" in sys.argv else "live"
+    item = links.get(mode, {}).get("endgrain-walnut-board")
+    track = 'data-goatcounter-click="Shop: end grain board" data-goatcounter-title="Stripe (Made in my shop)"'
+    if item:
+        return f'<a class="etsy shopbuy" href="{e(item["url"])}" target="_blank" rel="noopener" {track}>Buy now, $249</a>'
+    return (f'<a class="etsy shopbuy" href="mailto:shop@jaysmarti.com?subject=End%20grain%20walnut%20board" {track}>'
+            'Email me to buy it</a>')
+
+
 tpl = (ROOT / "index.template.html").read_text(encoding="utf-8")
 out = tpl.replace("{{COUNT}}", str(len(products))).replace("{{CHIPS}}", chips).replace(
-    "{{CARDS}}", "\n".join(card(p) for p in products))
+    "{{CARDS}}", "\n".join(card(p) for p in products)).replace("{{BOARD_BUY}}", board_buy())
 assert "{{" not in out
 (ROOT / "index.html").write_text(out, encoding="utf-8")
 print("index.html:", len(products), "products")

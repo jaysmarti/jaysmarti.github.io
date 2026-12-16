@@ -94,6 +94,10 @@
   .etsy { display: block; text-align: center; background: #f1641e; color: #fff; font-weight: 700; text-decoration: none;
           border-radius: 999px; padding: 12px 9px; font-size: .92rem; }
   .etsy:hover { filter: brightness(1.06); }
+  .shopbuy { background: #1f7a3a; }
+  .price { font-size: 1.25rem; font-weight: 800; margin: 2px 0 8px; }
+  .terms { color: var(--muted); font-size: .74rem; line-height: 1.5; margin: 8px 0 0; }
+  .terms a { color: inherit; }
   @media (max-width: 600px) { .work-card { grid-template-columns: 1fr; } .work-card img { aspect-ratio: 16 / 9; height: auto; } }
   .none { text-align: center; color: var(--muted); display: none; }
   footer { max-width: 560px; margin: 26px auto 30px; padding: 0 16px; text-align: center; color: var(--muted); font-size: .76rem; line-height: 1.55; }
@@ -521,14 +525,16 @@
 
 <section class="work" id="work">
   <h2>Made in my shop</h2>
-  <p class="disc">Handmade by me in my shop, sold on Etsy.</p>
+  <p class="disc">Handmade by me in my shop in Charlotte, NC. Buy direct from me.</p>
   <div class="work-card">
     <img src="img/work-endgrain-board.jpg" alt="End grain walnut cutting board with maple inlay, made by Jay" loading="lazy" width="960" height="444">
     <div class="body">
       <span class="cat">Handmade</span>
       <h3>End grain walnut cutting board with maple inlay</h3>
-      <p class="watch" style="text-align:left;padding:0">Juice groove, hand grips on both ends, non-slip feet. 23 x 14.5 in, finished with mineral oil and beeswax. One of a kind.</p>
-      <a class="etsy" href="https://jaysmarti.etsy.com" target="_blank" rel="noopener" data-goatcounter-click="click-etsy-board" data-goatcounter-title="Etsy (Made in my shop)">See it on Etsy</a>
+      <p class="watch" style="text-align:left;padding:0">Juice groove, hand grips on both ends, non-slip feet. 23 x 14.5 x 1.75 in, black walnut and maple, finished with food-safe mineral oil and beeswax. One of a kind: you get the board in the photo.</p>
+      <p class="price">$249 <small style="font-weight:600;font-size:.8rem;color:var(--muted)">free US shipping</small></p>
+      <a class="etsy shopbuy" href="mailto:shop@jaysmarti.com?subject=End%20grain%20walnut%20board" data-goatcounter-click="Shop: end grain board" data-goatcounter-title="Stripe (Made in my shop)">Email me to buy it</a>
+      <p class="terms">Ships within 3-5 business days, then 5-10 days in transit (US only). Returns within 30 days of delivery in unused condition; buyer pays return shipping, refund once it's back. Care: hand wash, dry on its edge, oil monthly. Questions: <a href="mailto:shop@jaysmarti.com">shop@jaysmarti.com</a></p>
     </div>
   </div>
 </section>
