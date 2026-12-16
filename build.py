@@ -56,8 +56,15 @@ def my_cards():
             btn = (f'<a class="buy mybuy" href="{e(href)}" target="_blank" rel="noopener" title="Buy from Jay" '
                    f'aria-label="Buy {e(it["short"])} from Jay, {price}" {track}>'
                    f'<img src="img/logo-48.png" alt="" width="22" height="22"><span>Buy</span></a>')
+        if it.get("video"):  # same play-on-tap / hover preview as the product cards, my photo as the cover
+            media = (f'<button class="thumb" data-v="{e(it["video"])}" aria-label="Play video: {e(it["short"])}">'
+                     f'<img src="{e(it["photo"])}" alt="{e(it["name"])}, made by Jay" width="960" height="444">'
+                     f'<span class="play" aria-hidden="true"></span></button>')
+        else:
+            media = (f'<a class="mythumb" href="{e(it["photo"])}" target="_blank" rel="noopener">'
+                     f'<img src="{e(it["photo"])}" alt="{e(it["name"])}, made by Jay" width="960" height="444"></a>')
         out.append(f"""    <article class="card">
-      <a class="mythumb" href="{e(it['photo'])}" target="_blank" rel="noopener"><img src="{e(it['photo'])}" alt="{e(it['name'])}, made by Jay" width="960" height="444"></a>
+      {media}
       <div class="body">
         <h3 title="{e(it['description'])}">{e(it['short'])}<small>{price} · free shipping</small></h3>
         {btn}
