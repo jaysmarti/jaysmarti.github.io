@@ -127,10 +127,12 @@ def item_page(it, link, price):
   main {{ max-width: 1080px; margin: 0 auto; padding: 14px 16px 30px; }}
   .back {{ display: inline-block; color: var(--muted); text-decoration: none; font-size: .9rem; padding: 8px 0 12px; }}
   .back:hover {{ color: var(--text); }}
-  .wrap {{ display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: start; }}
-  @media (max-width: 820px) {{ .wrap {{ grid-template-columns: 1fr; }} }}
-  .main-photo {{ width: 100%; aspect-ratio: 1600 / 739; object-fit: cover; border-radius: 14px; display: block; box-shadow: var(--shadow); background: #000; }}
-  .thumbs {{ display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; }}
+  .wrap {{ display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr); gap: 24px; align-items: start; }}
+  .wrap > div {{ min-width: 0; }}
+  .info {{ position: sticky; top: 14px; }}
+  @media (max-width: 820px) {{ .wrap {{ grid-template-columns: minmax(0, 1fr); }} .info {{ position: static; }} }}
+  .main-photo {{ width: 100%; height: auto; aspect-ratio: 1600 / 739; object-fit: cover; border-radius: 14px; display: block; box-shadow: var(--shadow); background: #000; }}
+  .thumbs {{ display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; min-width: 0; }}
   .thumbs button {{ flex: none; padding: 0; border: 2px solid transparent; border-radius: 8px; background: none; cursor: pointer; }}
   .thumbs button.on {{ border-color: var(--accent); }}
   .thumbs img {{ width: 96px; height: 44px; object-fit: cover; border-radius: 6px; display: block; }}
