@@ -49,7 +49,8 @@ def my_cards():
     out = []
     for it in items:
         link = links.get(mode, {}).get(it["id"])
-        price = f"${it['price_cents'] / 100:,.0f}"
+        c = it["price_cents"]
+        price = f"${c / 100:,.0f}" if c % 100 == 0 else f"${c / 100:,.2f}"   # $249 / $99.99
         page = f"handmade/{it['id']}"   # its own page (Cloudflare serves handmade/<id>.html at this path)
         item_page(it, link, price)
         track = f'data-goatcounter-click="Open item page: {e(it["short"])}" data-goatcounter-title="card Buy button"'

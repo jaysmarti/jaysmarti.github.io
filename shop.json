@@ -25,5 +25,30 @@
       ["Made", "By hand, one at a time, in Charlotte, NC"]
     ],
     "care": "Hand wash, dry it standing on its edge, oil it once a month. No dishwasher, don't soak it."
+  },
+  {
+    "id": "live-edge-walnut-board",
+    "cat": "Handmade",
+    "name": "Live Edge Walnut Paddle Cutting Board",
+    "short": "Live Edge Walnut Paddle Board",
+    "price_cents": 9999,
+    "one_of_a_kind": true,
+    "photo": "img/handmade/live-edge-walnut-board/02.jpg",
+    "photos": ["01.jpg", "02.jpg", "03.jpg", "04.jpg", "05.jpg", "06.jpg", "07.jpg"],
+    "video": "N9LhomKd9k4",
+    "image": "https://jaysmarti.com/img/handmade/live-edge-walnut-board/01.jpg",
+    "description": "Live edge black walnut paddle cutting board with a handle, about 27 inches long, made from a rough walnut slab. One of a kind: you get the board in the photos.",
+    "intro": "A paddle-style cutting and serving board cut from a rough black walnut slab, with the natural live edge left on. I made it in my shop in Charlotte, NC. The video shows it going from rough slab to finished board. One of a kind, so the board you get is the one in these photos.",
+    "features": [
+      "Natural live edge kept from the walnut slab",
+      "Paddle shape with a handle, for cutting, serving bread, cheese and charcuterie",
+      "Solid black walnut"
+    ],
+    "specs": [
+      ["Length", "About 27 inches"],
+      ["Wood", "Black walnut"],
+      ["Made", "By hand in Charlotte, NC"]
+    ],
+    "care": "Hand wash, dry it right away, oil it once a month. No dishwasher, don't soak it."
   }
 ]
