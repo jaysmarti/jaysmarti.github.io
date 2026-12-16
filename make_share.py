@@ -31,18 +31,26 @@ def cover(img, w, h):
 canvas = Image.new("RGB", (W, H), "#000")
 for i, vid in enumerate(VIDEOS):
     canvas.paste(cover(thumb(vid), CW - 4, CH - 4), ((i % COLS) * CW + 2, (i // COLS) * CH + 2))
-canvas = ImageEnhance.Brightness(canvas).enhance(0.6)
+canvas = ImageEnhance.Brightness(canvas).enhance(0.35)
 
 d = ImageDraw.Draw(canvas, "RGBA")
-d.rectangle((0, 205, W, 425), fill=(20, 14, 8, 215))
-big = ImageFont.truetype("C:/Windows/Fonts/impact.ttf", 120)
-small = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 40)
-d.text((W // 2, 300), "TOOLS I TESTED", font=big, fill="#ffffff", anchor="mm")
-d.text((W // 2, 392), "jaysmarti.com  ·  real tests on video", font=small, fill="#f0c36a", anchor="mm")
+d.rectangle((0, 0, W, H), fill=(20, 14, 8, 120))
 
-logo = Image.open("img/logo.png").convert("RGBA")
-logo.thumbnail((150, 150))
-canvas.paste(logo, (24, 240), logo)
+# Big carved logo on the left (1024px source so it stays sharp), text on the right
+LOGO = "E:/Banner and Logos/Jay's Woodworking/jays_carved_logo_1024.png"
+try:
+    logo = Image.open(LOGO).convert("RGBA")
+except OSError:
+    logo = Image.open("img/logo.png").convert("RGBA")
+logo.thumbnail((500, 500), Image.LANCZOS)
+canvas.paste(logo, (50, (H - logo.height) // 2), logo)
+
+big = ImageFont.truetype("C:/Windows/Fonts/impact.ttf", 118)
+small = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 40)
+tx = 50 + 500 + (W - 550) // 2
+d.text((tx, 230), "TOOLS", font=big, fill="#ffffff", anchor="mm")
+d.text((tx, 350), "I TESTED", font=big, fill="#ffffff", anchor="mm")
+d.text((tx, 450), "jaysmarti.com", font=small, fill="#f0c36a", anchor="mm")
 
 canvas.save("img/share.jpg", quality=88)
 print("img/share.jpg", canvas.size)
