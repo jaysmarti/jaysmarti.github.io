@@ -38,7 +38,7 @@
   .nav:hover { background: #f3f3f3; }
   .prev { left: 12px; } .next { right: 12px; }
   .count { position: absolute; right: 12px; bottom: 10px; background: rgba(0,0,0,.55); color: #fff; font-size: .75rem; padding: 2px 8px; border-radius: 999px; }
-  .thumbs { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-width: 0; height: 0; min-height: 100%; }  /* as tall as the photo, scrolls past that */
+  .thumbs { position: relative; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-width: 0; height: 0; min-height: 100%; }  /* as tall as the photo, scrolls past that */
   .thumbs button { flex: none; padding: 0; border: 2px solid transparent; border-radius: 8px; background: none; cursor: pointer; opacity: .75; }
   .thumbs button.on { border-color: var(--text); opacity: 1; }
   .thumbs img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; display: block; }
@@ -47,8 +47,11 @@
     .thumbs { order: 2; flex-direction: row; overflow-x: auto; overflow-y: hidden; height: auto; min-height: 0; }
     .nav { width: 38px; height: 38px; }
   }
-  .video { margin-top: 14px; max-width: 360px; aspect-ratio: 9 / 16; }
-  .video iframe { width: 100%; height: 100%; border: 0; border-radius: 14px; }
+  .stage iframe { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); height: 100%; aspect-ratio: 9 / 16; border: 0; background: #000; }
+  .vthumb { position: relative; }
+  .vthumb span { position: absolute; inset: 0; margin: auto; width: 26px; height: 26px; border-radius: 50%; background: rgba(0,0,0,.6); }
+  .vthumb span::after { content: ""; position: absolute; left: 10px; top: 7px; border-style: solid; border-width: 6px 0 6px 9px;
+                        border-color: transparent transparent transparent #fff; }
   .info { background: var(--card); border: 1px solid var(--ring); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }
   .cat { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   h1 { font-size: 1.35rem; margin: 4px 0 6px; line-height: 1.25; }
@@ -76,15 +79,14 @@
   <div class="wrap">
     <div>
       <div class="gallery">
-        <div class="thumbs"><button type="button" data-i="0" data-src="/img/handmade/endgrain-walnut-board/01.jpg" class=on aria-label="Photo 1"><img src="/img/handmade/endgrain-walnut-board/01.jpg" alt="" loading="lazy" width="64" height="64"></button><button type="button" data-i="1" data-src="/img/handmade/endgrain-walnut-board/02.jpg" aria-label="Photo 2"><img src="/img/handmade/endgrain-walnut-board/02.jpg" alt="" loading="lazy" width="64" height="64"></button><button type="button" data-i="2" data-src="/img/handmade/endgrain-walnut-board/03.jpg" aria-label="Photo 3"><img src="/img/handmade/endgrain-walnut-board/03.jpg" alt="" loading="lazy" width="64" height="64"></button><button type="button" data-i="3" data-src="/img/handmade/endgrain-walnut-board/04.jpg" aria-label="Photo 4"><img src="/img/handmade/endgrain-walnut-board/04.jpg" alt="" loading="lazy" width="64" height="64"></button><button type="button" data-i="4" data-src="/img/handmade/endgrain-walnut-board/05.jpg" aria-label="Photo 5"><img src="/img/handmade/endgrain-walnut-board/05.jpg" alt="" loading="lazy" width="64" height="64"></button><button type="button" data-i="5" data-src="/img/handmade/endgrain-walnut-board/06.jpg" aria-label="Photo 6"><img src="/img/handmade/endgrain-walnut-board/06.jpg" alt="" loading="lazy" width="64" height="64"></button><button type="button" data-i="6" data-src="/img/handmade/endgrain-walnut-board/07.jpg" aria-label="Photo 7"><img src="/img/handmade/endgrain-walnut-board/07.jpg" alt="" loading="lazy" width="64" height="64"></button><button type="button" data-i="7" data-src="/img/handmade/endgrain-walnut-board/08.jpg" aria-label="Photo 8"><img src="/img/handmade/endgrain-walnut-board/08.jpg" alt="" loading="lazy" width="64" height="64"></button><button type="button" data-i="8" data-src="/img/handmade/endgrain-walnut-board/09.jpg" aria-label="Photo 9"><img src="/img/handmade/endgrain-walnut-board/09.jpg" alt="" loading="lazy" width="64" height="64"></button></div>
+        <div class="thumbs"><button type="button" data-src="/img/handmade/endgrain-walnut-board/01.jpg" class=on aria-label="Photo 1"><img src="/img/handmade/endgrain-walnut-board/01.jpg" alt="" loading="lazy" width="64" height="64"></button><button type="button" class="vthumb" data-video="u3ToC1-N0NE" aria-label="Play the video"><img src="https://i.ytimg.com/vi/u3ToC1-N0NE/hqdefault.jpg" alt="" loading="lazy" width="64" height="64"><span aria-hidden="true"></span></button><button type="button" data-src="/img/handmade/endgrain-walnut-board/02.jpg" aria-label="Photo 2"><img src="/img/handmade/endgrain-walnut-board/02.jpg" alt="" loading="lazy" width="64" height="64"></button><button type="button" data-src="/img/handmade/endgrain-walnut-board/03.jpg" aria-label="Photo 3"><img src="/img/handmade/endgrain-walnut-board/03.jpg" alt="" loading="lazy" width="64" height="64"></button><button type="button" data-src="/img/handmade/endgrain-walnut-board/04.jpg" aria-label="Photo 4"><img src="/img/handmade/endgrain-walnut-board/04.jpg" alt="" loading="lazy" width="64" height="64"></button><button type="button" data-src="/img/handmade/endgrain-walnut-board/05.jpg" aria-label="Photo 5"><img src="/img/handmade/endgrain-walnut-board/05.jpg" alt="" loading="lazy" width="64" height="64"></button><button type="button" data-src="/img/handmade/endgrain-walnut-board/06.jpg" aria-label="Photo 6"><img src="/img/handmade/endgrain-walnut-board/06.jpg" alt="" loading="lazy" width="64" height="64"></button><button type="button" data-src="/img/handmade/endgrain-walnut-board/07.jpg" aria-label="Photo 7"><img src="/img/handmade/endgrain-walnut-board/07.jpg" alt="" loading="lazy" width="64" height="64"></button><button type="button" data-src="/img/handmade/endgrain-walnut-board/08.jpg" aria-label="Photo 8"><img src="/img/handmade/endgrain-walnut-board/08.jpg" alt="" loading="lazy" width="64" height="64"></button><button type="button" data-src="/img/handmade/endgrain-walnut-board/09.jpg" aria-label="Photo 9"><img src="/img/handmade/endgrain-walnut-board/09.jpg" alt="" loading="lazy" width="64" height="64"></button></div>
         <div class="stage" id="stage">
           <img class="main-photo" id="main" src="/img/handmade/endgrain-walnut-board/01.jpg" alt="End Grain Walnut Cutting Board with Maple Inlay, made by Jay">
           <button type="button" class="nav prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 5l-7 7 7 7"/></svg></button>
           <button type="button" class="nav next" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg></button>
-          <span class="count" id="count">1 / 9</span>
+          <span class="count" id="count">1 / 10</span>
         </div>
       </div>
-      <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/u3ToC1-N0NE" title="Video: End Grain Walnut Cutting Board" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
     </div>
     <div class="info">
       <span class="cat">Handmade by Jay · One of a kind</span>
@@ -115,10 +117,21 @@
     var main = document.getElementById('main'), count = document.getElementById('count'), stage = document.getElementById('stage');
     function show(i) {
       cur = (i + tb.length) % tb.length;
-      main.src = tb[cur].dataset.src;
+      var old = stage.querySelector('iframe'); if (old) old.remove();   // stop the video when leaving it
+      var vid = tb[cur].dataset.video;
+      if (vid) {
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + vid + '?autoplay=1&playsinline=1&rel=0';
+        f.title = 'Video'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+        stage.insertBefore(f, stage.querySelector('.nav'));
+        main.style.visibility = 'hidden';
+      } else {
+        main.style.visibility = ''; main.src = tb[cur].dataset.src;
+      }
       count.textContent = (cur + 1) + ' / ' + tb.length;
       tb.forEach(function (x, k) { x.classList.toggle('on', k === cur); });
-      tb[cur].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      var tc = tb[cur].parentNode;   // scroll only the thumbnail list, never the page
+      tc.scrollTo({ top: tb[cur].offsetTop - 60, left: tb[cur].offsetLeft - 60, behavior: 'smooth' });
     }
     tb.forEach(function (b, k) { b.addEventListener('click', function () { show(k); }); });
     document.querySelector('.prev').onclick = function () { show(cur - 1); };
@@ -130,7 +143,7 @@
       if (x0 === null) return; var dx = ev.changedTouches[0].clientX - x0; x0 = null;
       if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
     });
-    tb.slice(1).forEach(function (b) { var im = new Image(); im.src = b.dataset.src; });   // preload so arrows feel instant
+    tb.forEach(function (b) { if (b.dataset.src) { var im = new Image(); im.src = b.dataset.src; } });   // preload so arrows feel instant
   })();
 </script>
 <script data-goatcounter="https://jaysmarti.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
