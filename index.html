@@ -105,6 +105,12 @@
   .mybuy { background: linear-gradient(#2e9a4f, #1f7a3a); color: #fff; }
   .mybuy img { width: 22px; height: 22px; border-radius: 50%; margin: 1px 0 3px; background: #fff; }
   .mybuy.sold { background: #888; }
+  /* Handmade cards stand out from the Amazon picks: green outline + corner badge */
+  .card.mine { border-color: #2e9a4f; box-shadow: 0 0 0 1px #2e9a4f, var(--shadow); }
+  .card.mine .thumb, .card.mine .mythumb { position: relative; }
+  .badge { position: absolute; left: 8px; top: 8px; z-index: 2; background: #1f7a3a; color: #fff; font-size: .72rem; font-weight: 800;
+           padding: 3px 9px; border-radius: 999px; letter-spacing: .02em; box-shadow: 0 1px 4px rgba(0,0,0,.3); pointer-events: none; }
+  .badge.sold { background: #666; }
   .itemlink { color: inherit; text-decoration: none; }
   .itemlink:hover { text-decoration: underline; }
   .price { font-size: 1.25rem; font-weight: 800; margin: 2px 0 8px; }
@@ -145,15 +151,15 @@
     <input id="q" type="search" placeholder="Search 40 products" aria-label="Search products">
   </div>
   <div class="grid">
-    <article class="card" data-cat="Handmade" data-q="end grain walnut cutting board end grain walnut cutting board with maple inlay handmade walnut cutting board">
-      <button class="thumb" data-v="u3ToC1-N0NE" aria-label="Play video: End Grain Walnut Cutting Board"><img src="img/work-endgrain-board.jpg" alt="End Grain Walnut Cutting Board with Maple Inlay, made by Jay" width="960" height="444"><span class="play" aria-hidden="true"></span></button>
+    <article class="card mine" data-cat="Handmade" data-q="end grain walnut cutting board end grain walnut cutting board with maple inlay handmade walnut cutting board">
+      <button class="thumb" data-v="u3ToC1-N0NE" aria-label="Play video: End Grain Walnut Cutting Board"><span class="badge">Handmade by Jay</span><img src="img/work-endgrain-board.jpg" alt="End Grain Walnut Cutting Board with Maple Inlay, made by Jay" width="960" height="444"><span class="play" aria-hidden="true"></span></button>
       <div class="body">
         <h3 title="Heavy end grain walnut board with a maple brick-pattern inlay. Juice groove, hand grips on both ends, 4 non-slip feet. 23 x 14.5 x 1.75 in. Finished with food-safe mineral oil and beeswax. One of a kind: you get the board in the photos."><a class="itemlink" href="handmade/endgrain-walnut-board">End Grain Walnut Cutting Board, $249</a></h3>
         <a class="buy mybuy" href="handmade/endgrain-walnut-board" title="See details and buy from Jay" aria-label="See details and buy End Grain Walnut Cutting Board, $249" data-goatcounter-click="Open item page: End Grain Walnut Cutting Board" data-goatcounter-title="card Buy button"><img src="img/logo-48.png" alt="" width="22" height="22"><span>Buy</span></a>
       </div>
     </article>
-    <article class="card" data-cat="Handmade" data-q="live edge walnut paddle board live edge walnut paddle cutting board handmade walnut cutting board">
-      <button class="thumb" data-v="N9LhomKd9k4" aria-label="Play video: Live Edge Walnut Paddle Board"><img src="img/handmade/live-edge-walnut-board/02.jpg" alt="Live Edge Walnut Paddle Cutting Board, made by Jay" width="960" height="444"><span class="play" aria-hidden="true"></span></button>
+    <article class="card mine" data-cat="Handmade" data-q="live edge walnut paddle board live edge walnut paddle cutting board handmade walnut cutting board">
+      <button class="thumb" data-v="N9LhomKd9k4" aria-label="Play video: Live Edge Walnut Paddle Board"><span class="badge sold">Sold · Handmade by Jay</span><img src="img/handmade/live-edge-walnut-board/02.jpg" alt="Live Edge Walnut Paddle Cutting Board, made by Jay" width="960" height="444"><span class="play" aria-hidden="true"></span></button>
       <div class="body">
         <h3 title="Live edge black walnut paddle cutting board with a handle, about 27 inches long, made from a rough walnut slab. One of a kind: you get the board in the photos."><a class="itemlink" href="handmade/live-edge-walnut-board">Live Edge Walnut Paddle Board, $99.99</a></h3>
         <a class="buy mybuy sold" href="handmade/live-edge-walnut-board"><span>Sold</span></a>
