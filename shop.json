@@ -51,5 +51,31 @@
       ["Made", "By hand in Charlotte, NC"]
     ],
     "care": "Hand wash, dry it right away, oil it once a month. No dishwasher, don't soak it."
+  },
+  {
+    "id": "walnut-maple-plate",
+    "sold": true,
+    "cat": "Handmade",
+    "name": "Walnut and Maple Turned Plate",
+    "short": "Walnut & Maple Plate",
+    "one_of_a_kind": true,
+    "photo": "img/handmade/walnut-maple-plate/01.jpg",
+    "photos": ["01.jpg"],
+    "video": "rxGSrVwJfss",
+    "description": "A walnut and maple plate I turned on the lathe in my shop in Charlotte, NC. Sold.",
+    "intro": "A walnut and maple plate I turned on the lathe in my shop in Charlotte, NC. The video shows how it was made."
+  },
+  {
+    "id": "walnut-maple-cutting-board",
+    "sold": true,
+    "cat": "Handmade",
+    "name": "Walnut and Maple Cutting Board",
+    "short": "Walnut & Maple Cutting Board",
+    "one_of_a_kind": true,
+    "photo": "img/handmade/walnut-maple-cutting-board/01.jpg",
+    "photos": ["01.jpg"],
+    "video": "M1_GKLH9eC8",
+    "description": "A walnut and maple cutting board I made in my shop in Charlotte, NC, start to finish on video. Sold.",
+    "intro": "A walnut and maple cutting board I made in my shop in Charlotte, NC. The video shows the whole build, start to finish."
   }
 ]

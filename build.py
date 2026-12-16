@@ -49,8 +49,8 @@ def my_cards():
     out = []
     for it in items:
         link = links.get(mode, {}).get(it["id"])
-        c = it["price_cents"]
-        price = f"${c / 100:,.0f}" if c % 100 == 0 else f"${c / 100:,.2f}"   # $249 / $99.99
+        c = it.get("price_cents")   # a sold piece may have no price
+        price = "" if not c else (f"${c / 100:,.0f}" if c % 100 == 0 else f"${c / 100:,.2f}")   # $249 / $99.99
         page = f"handmade/{it['id']}"   # its own page (Cloudflare serves handmade/<id>.html at this path)
         item_page(it, link, price)
         track = f'data-goatcounter-click="Open item page: {e(it["short"])}" data-goatcounter-title="card Buy button"'
@@ -72,7 +72,7 @@ def my_cards():
         out.append(f"""    <article class="card mine" data-cat="{e(it.get('cat', 'Woodworking'))}" data-q="{q}">
       {media}
       <div class="body">
-        <h3 title="{e(it['description'])}"><a class="itemlink" href="{page}">{e(it['short'])}, {price}</a></h3>
+        <h3 title="{e(it['description'])}"><a class="itemlink" href="{page}">{e(it['short'])}{', ' + price if price else ''}</a></h3>
         {btn}
       </div>
     </article>""")
@@ -101,21 +101,37 @@ def item_page(it, link, price):
                f'Buy now, {price}</a>')
     feats = "".join(f"<li>{e(f)}</li>" for f in it.get("features", []))
     specs = "".join(f"<tr><th>{e(k)}</th><td>{e(v)}</td></tr>" for k, v in it.get("specs", []))
-    ld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": it["name"], "description": it["description"],
-                     "image": ["https://jaysmarti.com" + p for p in photos], "brand": {"@type": "Brand", "name": "Jay Smarti"},
-                     "offers": {"@type": "Offer", "price": f"{it['price_cents'] / 100:.2f}", "priceCurrency": "USD",
-                                "availability": "https://schema.org/" + ("SoldOut" if it.get("sold") else "InStock"),
-                                "url": f"https://jaysmarti.com/handmade/{it['id']}",
-                                "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": 0, "currency": "USD"},
-                                                    "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "US"}}}})
+    sold = bool(it.get("sold"))
+    sections = (f'<h2>About this piece</h2><p>{e(it.get("intro", it["description"]))}</p>'
+                + (f"<ul>{feats}</ul>" if feats else "")
+                + (f"<h2>Details</h2><table>{specs}</table>" if specs else "")
+                + (f'<h2>Care</h2><p>{e(it["care"])}</p>' if it.get("care") else ""))
+    if sold:
+        sections += ('<h2>Want one like it?</h2><p>This piece has sold. Every piece is one of a kind, but I can tell you '
+                     f'when I make something similar: <a href="mailto:shop@jaysmarti.com?subject={e(it["short"])}">shop@jaysmarti.com</a></p>')
+    else:
+        sections += ('<h2>Shipping and returns</h2><p>Ships within 3-5 business days, then about 5-10 business days in transit. '
+                     'US addresses only.</p><p>Returns within 30 days of delivery, in unused condition. The buyer pays return '
+                     "shipping; refund once it's back with me.</p>"
+                     f'<h2>Questions?</h2><p>Email me: <a href="mailto:shop@jaysmarti.com?subject={e(it["short"])}">shop@jaysmarti.com</a></p>')
+    data = {"@context": "https://schema.org", "@type": "Product", "name": it["name"], "description": it["description"],
+            "image": ["https://jaysmarti.com" + p for p in photos], "brand": {"@type": "Brand", "name": "Jay Smarti"}}
+    if it.get("price_cents"):
+        data["offers"] = {"@type": "Offer", "price": f"{it['price_cents'] / 100:.2f}", "priceCurrency": "USD",
+                          "availability": "https://schema.org/" + ("SoldOut" if sold else "InStock"),
+                          "url": f"https://jaysmarti.com/handmade/{it['id']}",
+                          "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": 0, "currency": "USD"},
+                                              "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "US"}}}
+    ld = json.dumps(data)
+    head_price = f" · {price}" if price else ""
     html_ = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(it['name'])} · {price} · Jay Smarti</title>
+<title>{e(it['name'])}{head_price} · Jay Smarti</title>
 <meta name="description" content="{e(it['description'])}">
-<meta property="og:title" content="{e(it['name'])}, {price}">
+<meta property="og:title" content="{e(it['name'])}{head_price}">
 <meta property="og:description" content="{e(it['description'])}">
 <meta property="og:image" content="https://jaysmarti.com{photos[0]}">
 <link rel="canonical" href="https://jaysmarti.com/handmade/{it['id']}">
@@ -202,22 +218,11 @@ def item_page(it, link, price):
     <div class="info">
       <span class="cat">Handmade by Jay{' · One of a kind' if it.get('one_of_a_kind') else ''}</span>
       <h1>{e(it['name'])}</h1>
-      <p class="price">{price}</p>
-      <p class="ship">Free shipping in the US</p>
+      {f'<p class="price">{price}</p>' if price else ''}
+      {'' if sold else '<p class="ship">Free shipping in the US</p>'}
       {buy}
-      <p class="note">Secure checkout by Stripe. Cards, Apple Pay, Google Pay and more.</p>
-      <h2>About this board</h2>
-      <p>{e(it.get('intro', it['description']))}</p>
-      <ul>{feats}</ul>
-      <h2>Details</h2>
-      <table>{specs}</table>
-      <h2>Care</h2>
-      <p>{e(it.get('care', ''))}</p>
-      <h2>Shipping and returns</h2>
-      <p>Ships within 3-5 business days, then about 5-10 business days in transit. US addresses only.</p>
-      <p>Returns within 30 days of delivery, in unused condition. The buyer pays return shipping; refund once it's back with me.</p>
-      <h2>Questions?</h2>
-      <p>Email me: <a href="mailto:shop@jaysmarti.com?subject={e(it['short'])}">shop@jaysmarti.com</a></p>
+      {'' if sold else '<p class="note">Secure checkout by Stripe. Cards, Apple Pay, Google Pay and more.</p>'}
+      {sections}
     </div>
   </div>
 </main>
