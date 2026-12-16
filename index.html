@@ -47,6 +47,10 @@
            padding: 8px 18px 8px 12px; border-radius: 999px; font-weight: 700; font-size: .95rem; box-shadow: var(--shadow); }
   .store svg { width: 30px; height: 30px; fill: #ff9900; margin-top: 4px; }
   .store:hover { background: #37475a; }
+  .bar .store { min-height: 44px; padding: 4px 16px 4px 10px; font-size: .9rem; }
+  .bar .store svg { width: 26px; height: 26px; }
+  #picks { padding-top: 14px; }
+  @media (max-width: 760px) { #picks { padding-top: 62px; } } /* keep the first row clear of the light/dark button */
   .shop { max-width: 1180px; margin: 0 auto; padding: 10px 16px 10px; }
   .shop h2 { text-align: center; font-size: 1.15rem; margin: 4px 0 2px; }
   .disc { text-align: center; color: var(--muted); font-size: .78rem; margin: 0 0 10px; }
@@ -127,19 +131,15 @@
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3zM4.2 2.8l2.1 2.1-1.4 1.4-2.1-2.1zM19.1 17.7l2.1 2.1-1.4 1.4-2.1-2.1zM2.8 19.8l2.1-2.1 1.4 1.4-2.1 2.1zM17.7 4.9l2.1-2.1 1.4 1.4-2.1 2.1z"/></symbol>
 </svg>
-<div class="top">
-<header>
-  <a class="store" href="https://www.amazon.com/shop/jaysmarti?tag=jaysmartibio-20" target="_blank" rel="noopener" data-goatcounter-click="click-amazon" data-goatcounter-title="Amazon storefront (header)">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg>
-    <span class="long">My Amazon Storefront</span><span class="short">Amazon Store</span>
-  </a>
-</header>
-</div>
 <button id="theme" type="button" aria-label="Switch light or dark mode" title="Light / dark"><svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
 
 <section class="shop" id="picks">
   <div class="bar">
     <button class="chip on" data-f="all">All</button><button class="chip" data-f="Woodworking">Woodworking <small>9</small></button><button class="chip" data-f="Shop">Shop & Garage <small>7</small></button><button class="chip" data-f="Tech">Tech <small>6</small></button><button class="chip" data-f="Car">Car <small>5</small></button><button class="chip" data-f="Home">Home <small>12</small></button>
+    <a class="store" href="https://www.amazon.com/shop/jaysmarti?tag=jaysmartibio-20" target="_blank" rel="noopener" data-goatcounter-click="click-amazon" data-goatcounter-title="Amazon storefront (filter bar)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg>
+      <span class="long">My Amazon Storefront</span><span class="short">Amazon Store</span>
+    </a>
     <input id="q" type="search" placeholder="Search 39 products" aria-label="Search products">
   </div>
   <div class="grid">
