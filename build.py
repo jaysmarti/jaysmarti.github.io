@@ -60,8 +60,7 @@ def my_cards():
             btn = (f'<a class="buy mybuy" href="{page}" title="See details and buy from Jay" '
                    f'aria-label="See details and buy {e(it["short"])}, {price}" {track}>'
                    f'<img src="img/logo-48.png" alt="" width="22" height="22"><span>Buy</span></a>')
-        badge = ('<span class="badge sold">Sold · Handmade by Jay</span>' if it.get("sold")
-                 else '<span class="badge">Handmade by Jay</span>')
+        badge = ""  # Jay 12-16: no corner badge (the line + green logo button set them apart)
         if it.get("video"):  # same play-on-tap / hover preview as the product cards, my photo as the cover
             media = (f'<button class="thumb" data-v="{e(it["video"])}" aria-label="Play video: {e(it["short"])}">{badge}'
                      f'<img src="{e(it["photo"])}" alt="{e(it["name"])}, made by Jay" width="960" height="444">'
