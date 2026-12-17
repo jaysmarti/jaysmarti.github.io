@@ -1,8 +1,7 @@
-## How to use
-This is the teleprompter.
+## No scripts yet
+No scripts yet.
 
-Each video gets its own script. Pick the video at the top.
+Send one to the Telegram bot @Jay_Teleprompter_bot:
+first line = title, then the script below it, in ONE message.
 
-Tap the screen to pause. Tap again to keep going.
-
-Use Faster and Slower at the bottom to match your speaking pace.
+Then reload this page and pick it from the Video menu.
