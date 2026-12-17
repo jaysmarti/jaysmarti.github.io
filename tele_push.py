@@ -24,7 +24,7 @@ def key():
 
 
 def post(body):
-    r = requests.post(f"{BASE}/push", json=body, headers={"x-tele-key": key()}, timeout=30)
+    r = requests.post(f"{BASE}/push", json=body, headers={"x-tele-key": key(), "Accept-Encoding": "gzip"}, timeout=30)
     if r.status_code != 200:
         sys.exit(f"failed: {r.status_code} {r.text[:200]}")
     return r.json()
