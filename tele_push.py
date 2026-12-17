@@ -32,7 +32,9 @@ def post(body):
 
 a = sys.argv[1:]
 if a[:1] == ["--list"]:
-    print(requests.get(f"{BASE}/scripts", timeout=30).text or "(no scripts)")
+    r = requests.get(f"{BASE}/scripts", headers={"Accept-Encoding": "gzip"}, timeout=30)   # Python 3.8 requests can't read zstd
+    r.encoding = "utf-8"
+    print(r.text or "(no scripts)")
 elif a[:1] == ["--delete"] and len(a) == 2:
     print(post({"delete": a[1]}))
 elif len(a) == 2:
