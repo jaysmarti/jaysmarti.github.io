@@ -1,4 +1,4 @@
-﻿// Cloudflare Workers static site: serves only the files cf_build.sh copies into dist/.
+// Cloudflare Workers static site: serves only the files cf_build.sh copies into dist/.
 // "name" must match the Worker's name in the Cloudflare dashboard.
 {
   "name": "jaysmarti-github-io",
