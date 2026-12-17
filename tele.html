@@ -102,9 +102,16 @@
   function grab(u) {
     return fetch(u + '?nc=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
   }
-  // Scripts sent to the Telegram bot first; the repo's tele.txt only if the bot has none.
-  grab('/tele/scripts').then(function (t) { return t.trim() ? t : grab('tele.txt'); }).then(function (t) {
-      scripts = parse(t);
+  // Scripts sent to the Telegram bot, then scripts Claude put in the repo's tele.txt. Same title: the bot's wins.
+  Promise.all([grab('/tele/scripts'), grab('tele.txt')]).then(function (r) {
+      var bot = r[0].trim() ? parse(r[0]) : [], file = r[1].trim() ? parse(r[1]) : [];
+      var seen = {};
+      scripts = [];
+      bot.concat(file).forEach(function (s) {
+        var k = s.title.toLowerCase();
+        if (!seen[k]) { seen[k] = 1; scripts.push(s); }
+      });
+      if (scripts.length > 1) scripts = scripts.filter(function (s) { return s.title !== 'No scripts yet'; });
       if (!scripts.length) scripts = [{ title: 'Script', text: '' }];
       var want = localStorage.getItem(K + 'pick'), sel = 0;
       scripts.forEach(function (s, i) {
