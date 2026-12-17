@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Teleprompter</title>
+<link rel="icon" type="image/png" sizes="48x48" href="img/logo-48.png">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; font-family: Arial, Helvetica, sans-serif; }
+  /* Edit screen */
+  #edit { display: flex; flex-direction: column; height: 100%; padding: 12px; gap: 10px; max-width: 900px; margin: 0 auto; }
+  #edit h1 { margin: 0; font-size: 20px; }
+  #edit p { margin: 0; color: #aaa; font-size: 14px; }
+  textarea { flex: 1; width: 100%; background: #111; color: #fff; border: 1px solid #333; border-radius: 10px; padding: 12px; font-size: 18px; line-height: 1.5; resize: none; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button { background: #2a2a2a; color: #fff; border: 1px solid #444; border-radius: 10px; padding: 10px 16px; font-size: 16px; cursor: pointer; }
+  button.go { background: #1e7a34; border-color: #1e7a34; font-weight: bold; }
+  label { font-size: 15px; color: #ccc; display: flex; align-items: center; gap: 6px; }
+  input[type=range] { width: 140px; }
+  /* Prompter screen */
+  #play { display: none; position: fixed; inset: 0; overflow: hidden; }
+  #scroller { position: absolute; left: 0; right: 0; top: 0; padding: 45vh 6vw 100vh; font-weight: bold; line-height: 1.35; white-space: pre-wrap; will-change: transform; }
+  #play.mirror #scroller { transform-origin: center; }
+  #marker { position: fixed; left: 0; right: 0; top: 40vh; height: 0; border-top: 2px solid rgba(255, 60, 60, .55); pointer-events: none; }
+  #marker::before { content: "▶"; position: absolute; left: 4px; top: -16px; color: rgba(255, 60, 60, .8); font-size: 22px; }
+  #hud { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+         background: linear-gradient(transparent, rgba(0,0,0,.85) 40%); transition: opacity .3s; }
+  #play.running #hud { opacity: 0; }
+  #play.running:hover #hud { opacity: 1; }
+  #count { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; font-size: 30vmin; font-weight: bold; background: rgba(0,0,0,.6); }
+</style>
+</head>
+<body>
+
+<div id="edit">
+  <h1>Teleprompter</h1>
+  <p>Paste or type the script. It is saved on this device as you type. Blank line = pause between parts.</p>
+  <textarea id="text" spellcheck="false" placeholder="Script goes here..."></textarea>
+  <div class="row">
+    <button class="go" id="start">▶ Start</button>
+    <label>Speed <input type="range" id="speed" min="10" max="200" value="60"></label>
+    <label>Size <input type="range" id="size" min="24" max="140" value="56"></label>
+    <label><input type="checkbox" id="mirror"> Mirror</label>
+    <button id="reload" title="Throw away edits on this device and load the script saved on the site">Load saved script</button>
+  </div>
+</div>
+
+<div id="play">
+  <div id="scroller"></div>
+  <div id="marker"></div>
+  <div id="count"></div>
+  <div id="hud">
+    <button id="pp">Pause</button>
+    <button id="slower">Slower</button>
+    <button id="faster">Faster</button>
+    <button id="smaller">A−</button>
+    <button id="bigger">A+</button>
+    <button id="top">Top</button>
+    <button id="exit">Edit</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var K = 'tele.v1.';
+  var ta = $('text'), speed = $('speed'), size = $('size'), mirror = $('mirror');
+  var play = $('play'), scroller = $('scroller');
+
+  // Settings remembered per device
+  speed.value = localStorage.getItem(K + 'speed') || speed.value;
+  size.value = localStorage.getItem(K + 'size') || size.value;
+  mirror.checked = localStorage.getItem(K + 'mirror') === '1';
+  [speed, size].forEach(function (el) { el.addEventListener('input', function () { localStorage.setItem(K + el.id, el.value); }); });
+  mirror.addEventListener('change', function () { localStorage.setItem(K + 'mirror', mirror.checked ? '1' : '0'); });
+
+  // Script text: tele.txt on the site is the master copy. Local edits win until the site copy changes.
+  var siteText = '';
+  fetch('tele.txt?nc=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; })
+    .catch(function () { return ''; }).then(function (t) {
+      siteText = t;
+      var local = localStorage.getItem(K + 'text'), base = localStorage.getItem(K + 'base');
+      ta.value = (local !== null && base === siteText) ? local : siteText;
+      if (local !== null && base !== siteText) { localStorage.removeItem(K + 'text'); }
+    });
+  ta.addEventListener('input', function () { localStorage.setItem(K + 'text', ta.value); localStorage.setItem(K + 'base', siteText); });
+  $('reload').onclick = function () {
+    localStorage.removeItem(K + 'text'); ta.value = siteText;
+  };
+
+  // Prompter
+  var y = 0, running = false, last = 0, lock = null;
+  function render() {
+    scroller.style.fontSize = size.value + 'px';
+    scroller.style.transform = 'translateY(' + (-y) + 'px)' + (mirror.checked ? ' scaleX(-1)' : '');
+  }
+  function frame(t) {
+    if (!running) return;
+    if (last) {
+      y += (t - last) / 1000 * speed.value * (size.value / 56);   // bigger text scrolls faster so reading pace stays the same
+      var max = scroller.scrollHeight - window.innerHeight * 0.45;
+      if (y >= max) { y = max; setRun(false); }
+    }
+    last = t; render(); requestAnimationFrame(frame);
+  }
+  function setRun(on) {
+    running = on; last = 0;
+    play.classList.toggle('running', on);
+    $('pp').textContent = on ? 'Pause' : 'Play';
+    if (on) requestAnimationFrame(frame);
+  }
+  function countdown(cb) {
+    var c = $('count'), n = 3;
+    c.style.display = 'flex'; c.textContent = n;
+    var iv = setInterval(function () {
+      n--; if (n > 0) { c.textContent = n; return; }
+      clearInterval(iv); c.style.display = 'none'; cb();
+    }, 800);
+  }
+  function wake() {
+    if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () {});
+  }
+  $('start').onclick = function () {
+    scroller.textContent = ta.value || '(no script yet)';
+    y = 0; play.style.display = 'block'; $('edit').style.display = 'none';
+    play.classList.toggle('mirror', mirror.checked);
+    render(); wake();
+    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+    countdown(function () { setRun(true); });
+  };
+  function exit() {
+    setRun(false); play.style.display = 'none'; $('edit').style.display = 'flex';
+    if (lock) { lock.release().catch(function () {}); lock = null; }
+    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+  }
+  function nudgeSpeed(d) { speed.value = Math.max(10, Math.min(200, +speed.value + d)); localStorage.setItem(K + 'speed', speed.value); }
+  function nudgeSize(d) { size.value = Math.max(24, Math.min(140, +size.value + d)); localStorage.setItem(K + 'size', size.value); render(); }
+  $('pp').onclick = function (e) { e.stopPropagation(); setRun(!running); };
+  $('slower').onclick = function (e) { e.stopPropagation(); nudgeSpeed(-10); };
+  $('faster').onclick = function (e) { e.stopPropagation(); nudgeSpeed(10); };
+  $('smaller').onclick = function (e) { e.stopPropagation(); nudgeSize(-6); };
+  $('bigger').onclick = function (e) { e.stopPropagation(); nudgeSize(6); };
+  $('top').onclick = function (e) { e.stopPropagation(); y = 0; render(); };
+  $('exit').onclick = function (e) { e.stopPropagation(); exit(); };
+  // Tap anywhere on the text = pause / play
+  scroller.parentNode.addEventListener('click', function (e) { if (e.target.closest('#hud')) return; setRun(!running); });
+  // Drag / wheel to move back and forth by hand
+  var ty = null;
+  play.addEventListener('touchstart', function (e) { ty = e.touches[0].clientY; }, { passive: true });
+  play.addEventListener('touchmove', function (e) { if (ty === null) return; y = Math.max(0, y + (ty - e.touches[0].clientY)); ty = e.touches[0].clientY; render(); }, { passive: true });
+  play.addEventListener('wheel', function (e) { y = Math.max(0, y + e.deltaY); render(); }, { passive: true });
+  // Keyboard (or a Bluetooth page-turner remote, which sends arrow/page keys)
+  document.addEventListener('keydown', function (e) {
+    if (play.style.display !== 'block') return;
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setRun(!running); }
+    else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); y = Math.max(0, y - 120); render(); }
+    else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); y += 120; render(); }
+    else if (e.key === 'ArrowRight') nudgeSpeed(10);
+    else if (e.key === 'ArrowLeft') nudgeSpeed(-10);
+    else if (e.key === 'Escape') exit();
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && play.style.display === 'block') wake(); });
+})();
+</script>
+</body>
+</html>

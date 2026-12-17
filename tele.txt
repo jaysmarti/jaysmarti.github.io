@@ -1,0 +1,7 @@
+This is the teleprompter.
+
+Paste your script here, or ask Claude to put it on the site.
+
+Tap the screen to pause. Tap again to keep going.
+
+Use Faster and Slower at the bottom to match your speaking pace.
