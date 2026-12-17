@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1200" height="760" fill="#f4efe6"/>
+  <text x="600" y="48" text-anchor="middle" font-size="32" font-weight="bold" fill="#2b2118">Teleprompter setup: DJI Action 6 + Galaxy Tab A</text>
+
+  <!-- ================= FRONT VIEW ================= -->
+  <text x="300" y="100" text-anchor="middle" font-size="22" font-weight="bold" fill="#6b4a2b">FRONT (what you see)</text>
+
+  <!-- camera -->
+  <rect x="255" y="128" width="90" height="62" rx="10" fill="#222"/>
+  <circle cx="300" cy="159" r="21" fill="#555"/><circle cx="300" cy="159" r="12" fill="#0b2a4a"/><circle cx="295" cy="154" r="4" fill="#9cc7ff"/>
+  <text x="360" y="150" font-size="16" fill="#2b2118">Action 6, lens</text>
+  <text x="360" y="170" font-size="16" fill="#2b2118">centered on top</text>
+  <rect x="292" y="190" width="16" height="14" fill="#444"/>
+
+  <!-- tablet -->
+  <rect x="110" y="204" width="380" height="248" rx="16" fill="#111"/>
+  <rect x="124" y="218" width="352" height="220" rx="4" fill="#000"/>
+  <!-- reading line at top -->
+  <line x1="124" y1="236" x2="476" y2="236" stroke="#ff4040" stroke-width="2"/>
+  <text x="128" y="233" font-size="13" fill="#ff6060">▶</text>
+  <!-- narrow text column -->
+  <g fill="#fff">
+    <rect x="215" y="244" width="170" height="10" rx="3"/>
+    <rect x="215" y="264" width="150" height="10" rx="3"/>
+    <rect x="215" y="284" width="165" height="10" rx="3"/>
+    <rect x="215" y="304" width="120" height="10" rx="3"/>
+    <rect x="215" y="334" width="160" height="10" rx="3"/>
+    <rect x="215" y="354" width="140" height="10" rx="3"/>
+  </g>
+  <text x="342" y="478" font-size="16" fill="#2b2118">Galaxy Tab A 10.1, landscape</text>
+
+  <!-- callouts -->
+  <line x1="476" y1="236" x2="520" y2="236" stroke="#c0392b" stroke-width="2"/>
+  <text x="526" y="232" font-size="15" fill="#c0392b" font-weight="bold">Line at top</text>
+  <text x="526" y="251" font-size="14" fill="#2b2118">read right under the lens</text>
+  <line x1="385" y1="300" x2="520" y2="300" stroke="#1e7a34" stroke-width="2"/>
+  <text x="526" y="296" font-size="15" fill="#1e7a34" font-weight="bold">Narrow</text>
+  <text x="526" y="315" font-size="14" fill="#2b2118">eyes don't move sideways</text>
+
+  <!-- clamp + tripod -->
+  <rect x="270" y="452" width="60" height="22" fill="#666"/>
+  <rect x="294" y="490" width="12" height="80" fill="#555"/>
+  <line x1="300" y1="570" x2="230" y2="690" stroke="#555" stroke-width="8"/>
+  <line x1="300" y1="570" x2="300" y2="690" stroke="#555" stroke-width="8"/>
+  <line x1="300" y1="570" x2="370" y2="690" stroke="#555" stroke-width="8"/>
+  <text x="300" y="720" text-anchor="middle" font-size="16" fill="#2b2118">tripod + tablet clamp</text>
+
+  <!-- divider -->
+  <line x1="690" y1="90" x2="690" y2="730" stroke="#d6c9b4" stroke-width="2" stroke-dasharray="8 8"/>
+
+  <!-- ================= SIDE VIEW ================= -->
+  <text x="945" y="100" text-anchor="middle" font-size="22" font-weight="bold" fill="#6b4a2b">SIDE (distance)</text>
+
+  <!-- rig on left -->
+  <rect x="742" y="250" width="34" height="26" rx="5" fill="#222"/>
+  <circle cx="776" cy="263" r="7" fill="#0b2a4a"/>
+  <rect x="752" y="276" width="14" height="110" rx="3" fill="#111"/>
+  <text x="725" y="240" font-size="14" fill="#2b2118">camera</text>
+  <text x="700" y="410" font-size="14" fill="#2b2118">tablet</text>
+  <rect x="754" y="386" width="10" height="150" fill="#555"/>
+  <line x1="759" y1="536" x2="720" y2="690" stroke="#555" stroke-width="7"/>
+  <line x1="759" y1="536" x2="798" y2="690" stroke="#555" stroke-width="7"/>
+
+  <!-- person on right -->
+  <circle cx="1110" cy="262" r="34" fill="#c99a6e"/>
+  <circle cx="1088" cy="256" r="4" fill="#2b2118"/>
+  <path d="M1070 300 Q1110 290 1150 300 L1160 520 L1060 520 Z" fill="#3d5a80"/>
+  <rect x="1068" y="520" width="34" height="170" fill="#2b2118"/><rect x="1118" y="520" width="34" height="170" fill="#2b2118"/>
+  <text x="1110" y="720" text-anchor="middle" font-size="16" fill="#2b2118">you</text>
+
+  <!-- eye lines -->
+  <line x1="1088" y1="256" x2="783" y2="263" stroke="#1e7a34" stroke-width="2" stroke-dasharray="6 5"/>
+  <line x1="1088" y1="256" x2="766" y2="292" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="930" y="244" text-anchor="middle" font-size="14" fill="#1e7a34">lens</text>
+  <text x="930" y="300" text-anchor="middle" font-size="14" fill="#c0392b">reading line</text>
+  <text x="930" y="330" text-anchor="middle" font-size="14" fill="#2b2118">tiny angle = looks like eye contact</text>
+
+  <!-- distance -->
+  <line x1="790" y1="600" x2="1060" y2="600" stroke="#2b2118" stroke-width="2"/>
+  <polygon points="790,600 804,593 804,607" fill="#2b2118"/><polygon points="1060,600 1046,593 1046,607" fill="#2b2118"/>
+  <text x="925" y="590" text-anchor="middle" font-size="20" font-weight="bold" fill="#2b2118">3–4 ft</text>
+  <text x="925" y="626" text-anchor="middle" font-size="14" fill="#2b2118">waist-up, narrowest field of view</text>
+
+  <!-- checklist -->
+  <rect x="740" y="120" width="410" height="96" rx="10" fill="#fff" stroke="#d6c9b4"/>
+  <text x="756" y="146" font-size="15" fill="#2b2118">✔ /tele: Line at top + Narrow ON, Mirror OFF</text>
+  <text x="756" y="170" font-size="15" fill="#2b2118">✔ Brightness high, big text, slow speed</text>
+  <text x="756" y="194" font-size="15" fill="#2b2118">✔ Record on camera → control from phone remote</text>
+</svg>

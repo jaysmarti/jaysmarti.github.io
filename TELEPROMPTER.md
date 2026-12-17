@@ -1,16 +1,16 @@
-# Teleprompter: jaysmarti.com/tele
+﻿# Teleprompter: jaysmarti.com/tele
 
 A teleprompter for filming. Scripts are sent from Telegram (or by Claude), and the tablet reads them at
 **https://jaysmarti.com/tele**. Set up 2026-12-17.
 
 ## Filming (on the tablet)
 
-1. Open **jaysmarti.com/tele** in Chrome. Once: ⋮ → **Add to Home screen**.
+1. Open **jaysmarti.com/tele** in Chrome. Once: â‹® â†’ **Add to Home screen**.
 2. Pick the video in the **Video** menu (it shows when there are 2+ scripts). Reload the page to get new scripts.
-3. Press **▶ Start**. It goes full screen, counts 3-2-1 and scrolls. Read at the red line.
+3. Press **â–¶ Start**. It goes full screen, counts 3-2-1 and scrolls. Read at the red line.
 4. While filming:
    - **Tap** the screen: pause / play. **Swipe**: move back or forward.
-   - Bottom buttons: **Slower / Faster**, **A− / A+** (text size), **Top**, **Edit**. They fade out while it scrolls.
+   - Bottom buttons: **Slower / Faster**, **Aâˆ’ / A+** (text size), **Top**, **Edit**. They fade out while it scrolls.
    - A Bluetooth keyboard or page-turner works: Space = pause, arrows = scroll / speed, Esc = back to edit.
    - **Mirror** flips the text, for teleprompter glass.
    - The screen stays on while it runs. Speed, size and mirror are remembered on each device.
@@ -18,10 +18,12 @@ A teleprompter for filming. Scripts are sent from Telegram (or by Claude), and t
 
 ### Camera setup (DJI Osmo Action 6 + Galaxy Tab A 10.1, SM-T510)
 
+![Setup](img/tele-setup.png)
+
 - Tablet **landscape** in a tripod tablet clamp. Action 6 mounted **on the top edge, lens centered** over the screen.
 - On /tele tick **Line at top** (reading line right under the lens) and **Narrow** (eyes don't sweep sideways).
   Mirror stays **off**; it's only for a glass teleprompter rig.
-- Stand/sit **3–4 ft** away, waist-up. Use the camera's narrowest field of view, not ultra-wide.
+- Stand/sit **3â€“4 ft** away, waist-up. Use the camera's narrowest field of view, not ultra-wide.
 - Tablet brightness high, big text, slow speed. Start recording on the camera, then drive the prompter from the phone remote.
 - If your eyes still look off on camera: a glass teleprompter rig for 10" tablets, with Mirror on.
 
@@ -32,12 +34,12 @@ replaces those local edits. **Load saved script** throws the local edits away.
 
 Control the tablet from your phone while filming (both need internet).
 
-1. On the tablet, open **jaysmarti.com/tele**. Under Start it shows **"Phone remote: … enter code 123456"**.
+1. On the tablet, open **jaysmarti.com/tele**. Under Start it shows **"Phone remote: â€¦ enter code 123456"**.
    The code belongs to that tablet and never changes.
 2. On the phone, open **jaysmarti.com/tele/remote**, type the code, tap **Connect**. The phone remembers it.
-   The tablet then shows "phone connected ✅", and the phone shows "Tablet connected" plus the script title.
+   The tablet then shows "phone connected âœ…", and the phone shows "Tablet connected" plus the script title.
 3. Phone buttons: big **START / PAUSE / PLAY**, **Back / Top / Skip**, **Slower / Faster** (current speed in the
-   middle), **A− / A+** text, **Edit** (back to the text screen). The menu at the top switches scripts. The green
+   middle), **Aâˆ’ / A+** text, **Edit** (back to the text screen). The menu at the top switches scripts. The green
    bar shows how far through the script you are. The phone vibrates on each tap and its screen stays on.
 4. Started from the phone, the tablet doesn't go full screen (browsers only allow that from a tap on the tablet).
    For full screen, tap Start on the tablet once and control the rest from the phone.
@@ -91,9 +93,9 @@ new script. Changes need a push (~2 min).
 ## How it works
 
 ```
-Telegram ──webhook──▶ jaysmarti.com/tele/hook ─┐
-tele_push.py ──────▶ jaysmarti.com/tele/push ─┼─▶ Cloudflare KV "tele" (key "scripts", JSON list)
-tablet ◀───────────  jaysmarti.com/tele/scripts ◀┘   + tele.txt (fallback)
+Telegram â”€â”€webhookâ”€â”€â–¶ jaysmarti.com/tele/hook â”€â”
+tele_push.py â”€â”€â”€â”€â”€â”€â–¶ jaysmarti.com/tele/push â”€â”¼â”€â–¶ Cloudflare KV "tele" (key "scripts", JSON list)
+tablet â—€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€  jaysmarti.com/tele/scripts â—€â”˜   + tele.txt (fallback)
 ```
 
 | Piece | Where |
@@ -102,7 +104,7 @@ tablet ◀───────────  jaysmarti.com/tele/scripts ◀┘  
 | Phone remote | `tele-remote.html` (served as `/tele/remote`). Phone and tablet both open a WebSocket to `/tele/ws?room=<code>`; the `TeleRoom` Durable Object (binding `ROOMS`, SQLite-backed, free plan) passes commands to the tablet and the tablet's state back. Needs the account's workers.dev subdomain to exist (created 2026-12-17) |
 | Bot + API | `worker.js`. Runs only for `/tele/*` (`run_worker_first` in `wrangler.jsonc`); every other URL is served straight from the static files |
 | Storage | Cloudflare KV namespace `tele`, bound as `TELE`. Keys: `scripts`, `owner` (Jay's Telegram id) |
-| Bot token | Worker secret `TELEGRAM_TOKEN`, set in the Cloudflare dashboard (Workers → jaysmarti-github-io → Settings → Variables and Secrets). Never in the repo |
+| Bot token | Worker secret `TELEGRAM_TOKEN`, set in the Cloudflare dashboard (Workers â†’ jaysmarti-github-io â†’ Settings â†’ Variables and Secrets). Never in the repo |
 | Claude's key | `TELE_PUSH_KEY` user env var on Jay's PC. Only its SHA-256 is in `worker.js`. Never print it |
 | Webhook check | Telegram sends a secret header derived from the token; other callers get 403 |
 
@@ -118,7 +120,7 @@ Free on Cloudflare's free plan. Nothing runs on the PC.
 | Page shows "No scripts yet" | Storage is empty. Send a script (title + text in ONE message), then reload |
 | `+ text` says "No script to add to yet" | Create a script first; `+` only appends |
 | Script not on the tablet | Reload the page. Check `/list` in the bot or `python tele_push.py --list` |
-| Phone says "Waiting for the tablet…" | Open or reload jaysmarti.com/tele on the tablet and check the code matches |
+| Phone says "Waiting for the tabletâ€¦" | Open or reload jaysmarti.com/tele on the tablet and check the code matches |
 | Phone remote buttons do nothing | Both devices online? Reload both pages; they reconnect on their own within ~2 s |
 | Build fails with "You need a workers.dev subdomain" | Open Workers & Pages in the Cloudflare dashboard once, then redeploy |
 | Need a new Claude key | Make a new random `TELE_PUSH_KEY`, put its SHA-256 in `PUSH_KEY_SHA256` in `worker.js`, push |
