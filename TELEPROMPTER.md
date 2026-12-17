@@ -16,6 +16,15 @@ A teleprompter for filming. Scripts are sent from Telegram (or by Claude), and t
    - The screen stays on while it runs. Speed, size and mirror are remembered on each device.
 5. A blank line in a script is a natural place to pause and restart a take.
 
+### Camera setup (DJI Osmo Action 6 + Galaxy Tab A 10.1, SM-T510)
+
+- Tablet **landscape** in a tripod tablet clamp. Action 6 mounted **on the top edge, lens centered** over the screen.
+- On /tele tick **Line at top** (reading line right under the lens) and **Narrow** (eyes don't sweep sideways).
+  Mirror stays **off**; it's only for a glass teleprompter rig.
+- Stand/sit **3–4 ft** away, waist-up. Use the camera's narrowest field of view, not ultra-wide.
+- Tablet brightness high, big text, slow speed. Start recording on the camera, then drive the prompter from the phone remote.
+- If your eyes still look off on camera: a glass teleprompter rig for 10" tablets, with Mirror on.
+
 Editing the text box on the tablet changes that tablet only. When the script is sent again, the new version
 replaces those local edits. **Load saved script** throws the local edits away.
 
