@@ -1,6 +1,7 @@
+## How to use
 This is the teleprompter.
 
-Paste your script here, or ask Claude to put it on the site.
+Each video gets its own script. Pick the video at the top.
 
 Tap the screen to pause. Tap again to keep going.
 

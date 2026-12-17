@@ -19,6 +19,7 @@
   button.go { background: #1e7a34; border-color: #1e7a34; font-weight: bold; }
   label { font-size: 15px; color: #ccc; display: flex; align-items: center; gap: 6px; }
   input[type=range] { width: 140px; }
+  select { background: #111; color: #fff; border: 1px solid #444; border-radius: 10px; padding: 10px; font-size: 17px; max-width: 80vw; }
   /* Prompter screen */
   #play { display: none; position: fixed; inset: 0; overflow: hidden; }
   #scroller { position: absolute; left: 0; right: 0; top: 0; padding: 45vh 6vw 100vh; font-weight: bold; line-height: 1.35; white-space: pre-wrap; will-change: transform; }
@@ -37,6 +38,7 @@
 <div id="edit">
   <h1>Teleprompter</h1>
   <p>Paste or type the script. It is saved on this device as you type. Blank line = pause between parts.</p>
+  <div class="row"><label>Video <select id="pick"></select></label></div>
   <textarea id="text" spellcheck="false" placeholder="Script goes here..."></textarea>
   <div class="row">
     <button class="go" id="start">▶ Start</button>
@@ -76,18 +78,47 @@
   [speed, size].forEach(function (el) { el.addEventListener('input', function () { localStorage.setItem(K + el.id, el.value); }); });
   mirror.addEventListener('change', function () { localStorage.setItem(K + 'mirror', mirror.checked ? '1' : '0'); });
 
-  // Script text: tele.txt on the site is the master copy. Local edits win until the site copy changes.
-  var siteText = '';
+  // Scripts: tele.txt on the site is the master copy. A line "## Title" starts a new video's script.
+  // Edits made on a device are kept per video until that video's script on the site changes.
+  var scripts = [], pick = $('pick'), cur = null;
+  function parse(t) {
+    var out = [], c = null;
+    t.replace(/\r/g, '').split('\n').forEach(function (line) {
+      var m = line.match(/^##\s+(.+)$/);
+      if (m) { c = { title: m[1].trim(), text: '' }; out.push(c); return; }
+      if (!c) { c = { title: 'Script', text: '' }; out.push(c); }
+      c.text += line + '\n';
+    });
+    out.forEach(function (s) { s.text = s.text.replace(/^\n+|\s+$/g, ''); });
+    return out.filter(function (s) { return s.text || out.length === 1; });
+  }
+  function show(i) {
+    cur = scripts[i]; if (!cur) return;
+    localStorage.setItem(K + 'pick', cur.title);
+    var local = localStorage.getItem(K + 'text:' + cur.title), base = localStorage.getItem(K + 'base:' + cur.title);
+    if (local !== null && base !== cur.text) { localStorage.removeItem(K + 'text:' + cur.title); local = null; }
+    ta.value = local !== null ? local : cur.text;
+  }
   fetch('tele.txt?nc=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; })
     .catch(function () { return ''; }).then(function (t) {
-      siteText = t;
-      var local = localStorage.getItem(K + 'text'), base = localStorage.getItem(K + 'base');
-      ta.value = (local !== null && base === siteText) ? local : siteText;
-      if (local !== null && base !== siteText) { localStorage.removeItem(K + 'text'); }
+      scripts = parse(t);
+      if (!scripts.length) scripts = [{ title: 'Script', text: '' }];
+      var want = localStorage.getItem(K + 'pick'), sel = 0;
+      scripts.forEach(function (s, i) {
+        var o = document.createElement('option'); o.value = i; o.textContent = s.title; pick.appendChild(o);
+        if (s.title === want) sel = i;
+      });
+      pick.value = sel; show(sel);
+      pick.parentNode.style.display = scripts.length > 1 ? 'flex' : 'none';
     });
-  ta.addEventListener('input', function () { localStorage.setItem(K + 'text', ta.value); localStorage.setItem(K + 'base', siteText); });
+  pick.addEventListener('change', function () { show(+pick.value); });
+  ta.addEventListener('input', function () {
+    if (!cur) return;
+    localStorage.setItem(K + 'text:' + cur.title, ta.value); localStorage.setItem(K + 'base:' + cur.title, cur.text);
+  });
   $('reload').onclick = function () {
-    localStorage.removeItem(K + 'text'); ta.value = siteText;
+    if (!cur) return;
+    localStorage.removeItem(K + 'text:' + cur.title); ta.value = cur.text;
   };
 
   // Prompter
