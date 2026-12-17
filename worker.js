@@ -20,6 +20,7 @@ export default {
     if (url.pathname === "/tele/scripts") return scripts(env);
     if (url.pathname === "/tele/setup") return setup(env, url);
     if (url.pathname === "/tele/hook" && req.method === "POST") return hook(req, env);
+    if (url.pathname === "/tele/push" && req.method === "POST") return push(req, env);
     return env.ASSETS.fetch(req);
   },
 };
@@ -148,6 +149,33 @@ async function hook(req, env) {
     }
   }
   return new Response("ok");
+}
+
+// Claude's way in (tele_push.py on Jay's PC). Only the SHA-256 of the key is here; the key is the
+// TELE_PUSH_KEY user env var on Jay's PC. Body JSON: {"title","text"} to add/replace, {"delete":"title"}.
+const PUSH_KEY_SHA256 = "5f31c18ce19f4ae7e2d8837c810fc5aaedafad16e67c34794ca7f3d0e61ad5c5";
+
+async function push(req, env) {
+  const key = req.headers.get("x-tele-key") || "";
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
+  const hex = [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (hex !== PUSH_KEY_SHA256) return new Response("no", { status: 403 });
+  const body = await req.json().catch(() => null);
+  if (!body) return new Response("bad json", { status: 400 });
+  let list = await load(env);
+  if (body.delete) {
+    const n = list.length;
+    list = list.filter((s) => s.title.toLowerCase() !== String(body.delete).toLowerCase());
+    await save(env, list);
+    return Response.json({ ok: true, removed: n - list.length, count: list.length });
+  }
+  const title = String(body.title || "").trim().slice(0, 80), text = String(body.text || "").replace(/\r/g, "").trim();
+  if (!title || !text) return new Response("need title and text", { status: 400 });
+  const i = list.findIndex((s) => s.title.toLowerCase() === title.toLowerCase());
+  const item = { title, text, updated: Date.now() };
+  if (i >= 0) list[i] = item; else list.push(item);
+  await save(env, list);
+  return Response.json({ ok: true, replaced: i >= 0, words: words(text), count: list.length });
 }
 
 function words(t) {
