@@ -47,6 +47,7 @@
     <label><input type="checkbox" id="mirror"> Mirror</label>
     <button id="reload" title="Throw away edits on this device and load the script saved on the site">Load saved script</button>
   </div>
+  <p id="remoteinfo">📱 Phone remote: open <b>jaysmarti.com/tele/remote</b> and enter code <b id="rcode" style="color:#fff;font-size:22px;letter-spacing:2px"></b> <span id="rstate"></span></p>
 </div>
 
 <div id="play">
@@ -203,6 +204,55 @@
     else if (e.key === 'Escape') exit();
   });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && play.style.display === 'block') wake(); });
+
+  // ---- Phone remote: this tablet joins a room named by its code; jaysmarti.com/tele/remote sends commands ----
+  var code = localStorage.getItem(K + 'code');
+  if (!code) { code = String(100000 + Math.floor(Math.random() * 900000)); localStorage.setItem(K + 'code', code); }
+  $('rcode').textContent = code;
+  var ws = null, playing = function () { return play.style.display === 'block'; };
+  function state() {
+    if (!ws || ws.readyState !== 1) return;
+    var max = Math.max(1, scroller.scrollHeight - window.innerHeight * 0.45);
+    ws.send(JSON.stringify({ type: 'state', mode: playing() ? 'play' : 'edit', running: running, speed: +speed.value,
+      size: +size.value, progress: playing() ? Math.min(1, y / max) : 0,
+      title: cur ? cur.title : '', titles: scripts.map(function (s) { return s.title; }), pick: +pick.value || 0 }));
+  }
+  function startFromRemote() { if (!playing()) $('start').onclick(); else if (!running) setRun(true); }
+  function command(c) {
+    switch (c.cmd) {
+      case 'toggle': if (!playing()) startFromRemote(); else setRun(!running); break;
+      case 'start': startFromRemote(); break;
+      case 'pause': setRun(false); break;
+      case 'faster': nudgeSpeed(10); break;
+      case 'slower': nudgeSpeed(-10); break;
+      case 'bigger': nudgeSize(6); break;
+      case 'smaller': nudgeSize(-6); break;
+      case 'back': y = Math.max(0, y - window.innerHeight * 0.3); render(); break;
+      case 'fwd': y += window.innerHeight * 0.3; render(); break;
+      case 'top': y = 0; render(); break;
+      case 'exit': if (playing()) exit(); break;
+      case 'pick':
+        if (playing()) exit();
+        if (scripts[c.index]) { pick.value = c.index; show(c.index); }
+        break;
+    }
+    state();
+  }
+  function connect() {
+    if (ws && ws.readyState < 2) return;   // already open or opening
+    var proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+    ws = new WebSocket(proto + location.host + '/tele/ws?role=tele&room=' + code);
+    ws.onopen = function () { $('rstate').textContent = ''; state(); };
+    ws.onmessage = function (e) {
+      var m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m.type === 'hello') { $('rstate').textContent = '· phone connected ✅'; state(); }
+      else if (m.cmd) command(m);
+    };
+    ws.onclose = function () { $('rstate').textContent = '· reconnecting…'; setTimeout(connect, 2000); };
+  }
+  connect();
+  setInterval(function () { if (running) state(); }, 1000);   // progress for the phone while scrolling
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && (!ws || ws.readyState > 1)) connect(); });
 })();
 </script>
 </body>

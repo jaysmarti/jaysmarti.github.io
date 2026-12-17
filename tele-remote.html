@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<title>Tele remote</title>
+<link rel="icon" type="image/png" sizes="48x48" href="/img/logo-48.png">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: #000; color: #fff; font-family: Arial, Helvetica, sans-serif; height: 100%; }
+  body { display: flex; flex-direction: column; padding: 12px; gap: 10px; max-width: 520px; margin: 0 auto; user-select: none; }
+  #pair { display: flex; flex-direction: column; gap: 12px; margin-top: 18vh; text-align: center; }
+  #pair input { font-size: 36px; text-align: center; letter-spacing: 6px; padding: 12px; border-radius: 12px; border: 1px solid #444; background: #111; color: #fff; }
+  #pair p { color: #aaa; margin: 0; }
+  #ctl { display: none; flex: 1; flex-direction: column; gap: 10px; }
+  .top { display: flex; justify-content: space-between; align-items: center; color: #aaa; font-size: 14px; }
+  #title { font-size: 18px; color: #fff; font-weight: bold; }
+  select { width: 100%; font-size: 18px; padding: 10px; background: #111; color: #fff; border: 1px solid #444; border-radius: 10px; }
+  .bar { height: 8px; background: #222; border-radius: 4px; overflow: hidden; }
+  .bar div { height: 100%; width: 0; background: #1e9e45; transition: width .4s; }
+  button { border: 0; border-radius: 16px; background: #222; color: #fff; font-size: 22px; font-weight: bold; padding: 18px 8px; touch-action: manipulation; }
+  button:active { background: #444; }
+  #pp { flex: 1; min-height: 34vh; font-size: 44px; background: #1e7a34; }
+  #pp.paused { background: #8a5a00; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .small { font-size: 15px; padding: 12px 6px; background: #161616; color: #bbb; }
+  #dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #a33; margin-right: 6px; }
+  #dot.on { background: #2c2; }
+</style>
+</head>
+<body>
+
+<div id="pair">
+  <h2 style="margin:0">Teleprompter remote</h2>
+  <p>Enter the code shown on the tablet<br>(jaysmarti.com/tele, under the Start button).</p>
+  <input id="code" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
+  <button id="go">Connect</button>
+</div>
+
+<div id="ctl">
+  <div class="top"><span><span id="dot"></span><span id="status">Connecting…</span></span><a id="unpair" style="color:#888">change code</a></div>
+  <div id="title">—</div>
+  <select id="pick"></select>
+  <div class="bar"><div id="prog"></div></div>
+  <button id="pp">▶ START</button>
+  <div class="grid">
+    <button data-cmd="back">⏪ Back</button>
+    <button data-cmd="top">⏮ Top</button>
+    <button data-cmd="fwd">Skip ⏩</button>
+    <button data-cmd="slower">🐢 Slower</button>
+    <button id="speed" class="small" disabled>speed –</button>
+    <button data-cmd="faster">🐇 Faster</button>
+    <button data-cmd="smaller" class="small">A− text</button>
+    <button data-cmd="exit" class="small">✏️ Edit</button>
+    <button data-cmd="bigger" class="small">A+ text</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var K = 'teleremote.code', ws = null, st = null, lock = null;
+  function send(o) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); if (navigator.vibrate) navigator.vibrate(30); } }
+  function status(t, on) { $('status').textContent = t; $('dot').className = on ? 'on' : ''; }
+
+  function connect() {
+    var code = localStorage.getItem(K);
+    if (!code) { $('pair').style.display = 'flex'; $('ctl').style.display = 'none'; return; }
+    $('pair').style.display = 'none'; $('ctl').style.display = 'flex';
+    if (ws && ws.readyState < 2) return;
+    status('Connecting…', false);
+    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/tele/ws?role=remote&room=' + code);
+    ws.onopen = function () { status('Waiting for the tablet… (open jaysmarti.com/tele on it)', false); };
+    ws.onmessage = function (e) {
+      var m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m.type === 'state') { st = m; draw(); status('Tablet connected', true); }
+    };
+    ws.onclose = function () { status('Reconnecting…', false); setTimeout(connect, 1500); };
+  }
+  function draw() {
+    $('title').textContent = st.title || '—';
+    var p = $('pick');
+    if (p.options.length !== st.titles.length || [].some.call(p.options, function (o, i) { return o.textContent !== st.titles[i]; })) {
+      p.innerHTML = '';
+      st.titles.forEach(function (t, i) { var o = document.createElement('option'); o.value = i; o.textContent = t; p.appendChild(o); });
+    }
+    p.value = st.pick;
+    p.style.display = st.titles.length > 1 ? 'block' : 'none';
+    $('prog').style.width = Math.round(st.progress * 100) + '%';
+    $('speed').textContent = 'speed ' + st.speed;
+    var pp = $('pp');
+    if (st.mode === 'edit') { pp.textContent = '▶ START'; pp.className = ''; }
+    else if (st.running) { pp.textContent = '⏸ PAUSE'; pp.className = ''; }
+    else { pp.textContent = '▶ PLAY'; pp.className = 'paused'; }
+  }
+
+  $('go').onclick = function () {
+    var c = $('code').value.replace(/\D/g, '');
+    if (c.length !== 6) { $('code').focus(); return; }
+    localStorage.setItem(K, c); connect();
+  };
+  $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('go').onclick(); });
+  $('unpair').onclick = function () { localStorage.removeItem(K); if (ws) { ws.onclose = null; ws.close(); ws = null; } connect(); };
+  $('pp').onclick = function () { send({ cmd: 'toggle' }); };
+  [].forEach.call(document.querySelectorAll('[data-cmd]'), function (b) {
+    b.onclick = function () { send({ cmd: b.getAttribute('data-cmd') }); };
+  });
+  $('pick').onchange = function () { send({ cmd: 'pick', index: +$('pick').value }); };
+
+  // Keep the phone screen on while it is the remote
+  function wake() { if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () {}); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { wake(); connect(); } });
+  wake(); connect();
+})();
+</script>
+</body>
+</html>

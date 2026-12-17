@@ -8,6 +8,9 @@
   // Only /tele/* runs the Worker code (Telegram bot + scripts); everything else is served straight from dist/.
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/tele/*"] },
   "kv_namespaces": [{ "binding": "TELE", "id": "ebb71c08e555451eb7e99136716ee47b" }],
+  // Phone remote relay (one room per 6-digit code). SQLite-backed so it works on the free plan.
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "TeleRoom" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TeleRoom"] }],
   "workers_dev": false,
   "routes": [
     { "pattern": "jaysmarti.com", "custom_domain": true },

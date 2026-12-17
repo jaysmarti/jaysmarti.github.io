@@ -7,6 +7,30 @@
 // Needs: KV binding TELE, secret TELEGRAM_TOKEN (set in the Cloudflare dashboard, never in the repo).
 // Only the Telegram account that claimed the bot (KV key "owner") can change scripts.
 
+import { DurableObject } from "cloudflare:workers";
+
+// Relay room for the phone remote: messages from "remote" sockets go to "tele" sockets and back.
+// Uses WebSocket hibernation, so an idle room costs nothing.
+export class TeleRoom extends DurableObject {
+  async fetch(req) {
+    const role = new URL(req.url).searchParams.get("role");
+    const [client, server] = Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(server, [role]);
+    if (role === "remote") for (const t of this.ctx.getWebSockets("tele")) t.send('{"type":"hello"}');
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  async webSocketMessage(ws, msg) {
+    if (typeof msg !== "string" || msg.length > 20000) return;
+    const role = this.ctx.getTags(ws)[0];
+    for (const s of this.ctx.getWebSockets(role === "remote" ? "tele" : "remote")) {
+      try { s.send(msg); } catch (e) {}
+    }
+  }
+  async webSocketClose(ws, code) {
+    try { ws.close(code, "bye"); } catch (e) {}
+  }
+}
+
 const KEY = "scripts";
 const HELP =
   "Send a script like this:\n\nRouter sled review\nFirst line is the title.\nEverything after it is the script.\n\n" +
@@ -21,6 +45,14 @@ export default {
     if (url.pathname === "/tele/setup") return setup(env, url);
     if (url.pathname === "/tele/hook" && req.method === "POST") return hook(req, env);
     if (url.pathname === "/tele/push" && req.method === "POST") return push(req, env);
+    if (url.pathname === "/tele/remote") return env.ASSETS.fetch(new Request(url.origin + "/tele-remote", req));
+    if (url.pathname === "/tele/ws") {
+      // Phone remote <-> tablet relay. One Durable Object per 6-digit room code.
+      const room = url.searchParams.get("room") || "", role = url.searchParams.get("role");
+      if (!/^\d{6}$/.test(room) || !["tele", "remote"].includes(role)) return new Response("bad room", { status: 400 });
+      if (req.headers.get("upgrade") !== "websocket") return new Response("websocket only", { status: 426 });
+      return env.ROOMS.get(env.ROOMS.idFromName(room)).fetch(req);
+    }
     return env.ASSETS.fetch(req);
   },
 };
