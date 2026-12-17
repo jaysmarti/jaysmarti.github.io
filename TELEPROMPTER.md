@@ -1,4 +1,4 @@
-﻿# Teleprompter: jaysmarti.com/tele
+# Teleprompter: jaysmarti.com/tele
 
 A teleprompter for filming. Scripts are sent from Telegram (or by Claude), and the tablet reads them at
 **https://jaysmarti.com/tele**. Set up 2026-12-17.
@@ -25,6 +25,10 @@ A teleprompter for filming. Scripts are sent from Telegram (or by Claude), and t
   Mirror stays **off**; it's only for a glass teleprompter rig.
 - Stand/sit **3â€“4 ft** away, waist-up. Use the camera's narrowest field of view, not ultra-wide.
 - Tablet brightness high, big text, slow speed. Start recording on the camera, then drive the prompter from the phone remote.
+- **Holder you can build** (fits the Tab A + Action 6, cut list included):
+
+  ![Holder](img/tele-holder.png)
+
 - If your eyes still look off on camera: a glass teleprompter rig for 10" tablets, with Mirror on.
 
 Editing the text box on the tablet changes that tablet only. When the script is sent again, the new version
