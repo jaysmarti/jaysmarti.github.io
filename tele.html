@@ -25,6 +25,10 @@
   #scroller { position: absolute; left: 0; right: 0; top: 0; padding: 45vh 6vw 100vh; font-weight: bold; line-height: 1.35; white-space: pre-wrap; will-change: transform; }
   #play.mirror #scroller { transform-origin: center; }
   #marker { position: fixed; left: 0; right: 0; top: 40vh; height: 0; border-top: 2px solid rgba(255, 60, 60, .55); pointer-events: none; }
+  /* Camera on top of the tablet: read near the top edge (close to the lens), in a narrow column */
+  #play.linetop #scroller { padding-top: 9vh; }
+  #play.linetop #marker { top: 6vh; }
+  #play.narrow #scroller { padding-left: 24vw; padding-right: 24vw; }
   #marker::before { content: "▶"; position: absolute; left: 4px; top: -16px; color: rgba(255, 60, 60, .8); font-size: 22px; }
   #hud { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
          background: linear-gradient(transparent, rgba(0,0,0,.85) 40%); transition: opacity .3s; }
@@ -45,6 +49,8 @@
     <label>Speed <input type="range" id="speed" min="10" max="200" value="60"></label>
     <label>Size <input type="range" id="size" min="24" max="140" value="56"></label>
     <label><input type="checkbox" id="mirror"> Mirror</label>
+    <label title="Camera on top of the tablet: read right under the lens"><input type="checkbox" id="linetop"> Line at top</label>
+    <label title="Narrow text column so your eyes don't move side to side"><input type="checkbox" id="narrow"> Narrow</label>
     <button id="reload" title="Throw away edits on this device and load the script saved on the site">Load saved script</button>
   </div>
   <p id="remoteinfo">📱 Phone remote: open <b>jaysmarti.com/tele/remote</b> and enter code <b id="rcode" style="color:#fff;font-size:22px;letter-spacing:2px"></b> <span id="rstate"></span></p>
@@ -78,6 +84,19 @@
   mirror.checked = localStorage.getItem(K + 'mirror') === '1';
   [speed, size].forEach(function (el) { el.addEventListener('input', function () { localStorage.setItem(K + el.id, el.value); }); });
   mirror.addEventListener('change', function () { localStorage.setItem(K + 'mirror', mirror.checked ? '1' : '0'); });
+  var linetop = $('linetop'), narrow = $('narrow');
+  [linetop, narrow].forEach(function (el) {
+    el.checked = localStorage.getItem(K + el.id) === '1';
+    el.addEventListener('change', function () { localStorage.setItem(K + el.id, el.checked ? '1' : '0'); layout(); });
+  });
+  function layout() {
+    play.classList.toggle('linetop', linetop.checked);
+    play.classList.toggle('narrow', narrow.checked);
+  }
+  layout();
+  function lineAt() { return window.innerHeight * (linetop.checked ? 0.09 : 0.45); }   // = #scroller padding-top
+  // Scroll position where the last line reaches the reading line (scrollHeight = top pad + text + 100vh bottom pad)
+  function endY() { return Math.max(1, scroller.scrollHeight - window.innerHeight - lineAt()); }
 
   // Scripts: tele.txt on the site is the master copy. A line "## Title" starts a new video's script.
   // Edits made on a device are kept per video until that video's script on the site changes.
@@ -142,7 +161,7 @@
     if (!running) return;
     if (last) {
       y += (t - last) / 1000 * speed.value * (size.value / 56);   // bigger text scrolls faster so reading pace stays the same
-      var max = scroller.scrollHeight - window.innerHeight * 0.45;
+      var max = endY();
       if (y >= max) { y = max; setRun(false); }
     }
     last = t; render(); requestAnimationFrame(frame);
@@ -212,7 +231,7 @@
   var ws = null, playing = function () { return play.style.display === 'block'; };
   function state() {
     if (!ws || ws.readyState !== 1) return;
-    var max = Math.max(1, scroller.scrollHeight - window.innerHeight * 0.45);
+    var max = endY();
     ws.send(JSON.stringify({ type: 'state', mode: playing() ? 'play' : 'edit', running: running, speed: +speed.value,
       size: +size.value, progress: playing() ? Math.min(1, y / max) : 0,
       title: cur ? cur.title : '', titles: scripts.map(function (s) { return s.title; }), pick: +pick.value || 0 }));
