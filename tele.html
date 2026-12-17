@@ -99,8 +99,11 @@
     if (local !== null && base !== cur.text) { localStorage.removeItem(K + 'text:' + cur.title); local = null; }
     ta.value = local !== null ? local : cur.text;
   }
-  fetch('tele.txt?nc=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; })
-    .catch(function () { return ''; }).then(function (t) {
+  function grab(u) {
+    return fetch(u + '?nc=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
+  }
+  // Scripts sent to the Telegram bot first; the repo's tele.txt only if the bot has none.
+  grab('/tele/scripts').then(function (t) { return t.trim() ? t : grab('tele.txt'); }).then(function (t) {
       scripts = parse(t);
       if (!scripts.length) scripts = [{ title: 'Script', text: '' }];
       var want = localStorage.getItem(K + 'pick'), sel = 0;

@@ -1,0 +1,158 @@
+// jaysmarti.com Worker: serves the static site (ASSETS) and runs the teleprompter Telegram bot.
+//
+//   GET  /tele/scripts   all scripts as text ("## Title" + script), read by /tele
+//   GET  /tele/setup     one-time: connects the bot to Telegram and shows the claim code
+//   POST /tele/hook      Telegram sends bot messages here (checked with a secret header)
+//
+// Needs: KV binding TELE, secret TELEGRAM_TOKEN (set in the Cloudflare dashboard, never in the repo).
+// Only the Telegram account that claimed the bot (KV key "owner") can change scripts.
+
+const KEY = "scripts";
+const HELP =
+  "Send a script like this:\n\nRouter sled review\nFirst line is the title.\nEverything after it is the script.\n\n" +
+  "Same title again = replaces that script.\n" +
+  "+ more text = adds to the last script (for long ones Telegram splits).\n\n" +
+  "/list - all scripts\n/delete Title - remove one\n/clear - remove all\n\nOpen: https://jaysmarti.com/tele";
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (url.pathname === "/tele/scripts") return scripts(env);
+    if (url.pathname === "/tele/setup") return setup(env, url);
+    if (url.pathname === "/tele/hook" && req.method === "POST") return hook(req, env);
+    return env.ASSETS.fetch(req);
+  },
+};
+
+async function load(env) {
+  return JSON.parse((await env.TELE.get(KEY)) || "[]");
+}
+async function save(env, list) {
+  await env.TELE.put(KEY, JSON.stringify(list));
+}
+
+async function scripts(env) {
+  const list = await load(env);
+  const body = list.map((s) => `## ${s.title}\n${s.text}\n`).join("\n");
+  return new Response(body, {
+    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" },
+  });
+}
+
+// Telegram echoes this in a header on every webhook call; derived from the token so nothing extra is stored.
+async function hookSecret(env) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("tele-hook:" + env.TELEGRAM_TOKEN));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 48);
+}
+
+async function tg(env, method, body) {
+  const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/${method}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return r.json();
+}
+
+function page(html) {
+  return new Response(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<body style="font:18px Arial;max-width:640px;margin:40px auto;padding:0 16px">${html}</body>`, {
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+  });
+}
+
+async function setup(env, url) {
+  if (!env.TELEGRAM_TOKEN) return page("<h2>Not ready</h2><p>Add the secret <b>TELEGRAM_TOKEN</b> to the Worker first.</p>");
+  const res = await tg(env, "setWebhook", {
+    url: `${url.origin}/tele/hook`,
+    secret_token: await hookSecret(env),
+    allowed_updates: ["message"],
+    drop_pending_updates: true,
+  });
+  if (!res.ok) return page(`<h2>Telegram said no</h2><p>${escapeHtml(res.description || "unknown error")}</p><p>Check the token.</p>`);
+  const me = await tg(env, "getMe", {});
+  const name = me.ok ? "@" + me.result.username : "your bot";
+  if (await env.TELE.get("owner")) return page(`<h2>✅ Connected</h2><p>${name} is already claimed. Just send it scripts.</p>`);
+  let code = await env.TELE.get("claim");
+  if (!code) {
+    code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+    await env.TELE.put("claim", code, { expirationTtl: 3600 });
+  }
+  return page(`<h2>✅ Connected to ${name}</h2><p>Last step: open ${name} in Telegram and send:</p>
+<p style="font-size:32px"><b>/start ${code}</b></p><p>That makes your account the only one allowed to use it. The code works for 1 hour.</p>`);
+}
+
+async function hook(req, env) {
+  if (req.headers.get("x-telegram-bot-api-secret-token") !== (await hookSecret(env))) return new Response("no", { status: 403 });
+  const upd = await req.json().catch(() => ({}));
+  const msg = upd.message;
+  if (!msg || !msg.from || typeof msg.text !== "string") return new Response("ok");
+  const chat = msg.chat.id, from = String(msg.from.id), text = msg.text.replace(/\r/g, "").trim();
+  const reply = (t) => tg(env, "sendMessage", { chat_id: chat, text: t, disable_web_page_preview: true });
+
+  const owner = await env.TELE.get("owner");
+  if (!owner) {
+    const code = await env.TELE.get("claim");
+    const m = text.match(/^\/start\s+(\d{6})$/);
+    if (code && m && m[1] === code) {
+      await env.TELE.put("owner", from);
+      await env.TELE.delete("claim");
+      await reply("✅ This bot is yours now. Nobody else can use it.\n\n" + HELP);
+    }
+    return new Response("ok");   // say nothing to strangers
+  }
+  if (from !== owner) return new Response("ok");
+
+  let list = await load(env);
+  if (text === "/start" || text === "/help") {
+    await reply(HELP);
+  } else if (text === "/list") {
+    await reply(list.length ? list.map((s, i) => `${i + 1}. ${s.title} (${words(s.text)} words)`).join("\n") : "No scripts yet.");
+  } else if (text === "/clear") {
+    await save(env, []);
+    await reply("🗑 All scripts removed.");
+  } else if (text.startsWith("/delete")) {
+    const t = text.slice(7).trim().toLowerCase();
+    const n = /^\d+$/.test(t) ? +t - 1 : list.findIndex((s) => s.title.toLowerCase() === t);
+    if (n < 0 || n >= list.length) {
+      await reply("Not found. /list shows the titles (you can also use the number).");
+    } else {
+      const [gone] = list.splice(n, 1);
+      await save(env, list);
+      await reply(`🗑 Removed: ${gone.title}`);
+    }
+  } else if (text.startsWith("+")) {
+    if (!list.length) {
+      await reply("No script to add to yet.");
+    } else {
+      list.sort((a, b) => b.updated - a.updated);
+      list[0].text += "\n\n" + text.slice(1).trim();
+      list[0].updated = Date.now();
+      await save(env, list);
+      await reply(`➕ Added to: ${list[0].title} (${words(list[0].text)} words)`);
+    }
+  } else if (text.startsWith("/")) {
+    await reply(HELP);
+  } else {
+    const nl = text.indexOf("\n");
+    if (nl < 0) {
+      await reply("Put the title on the first line and the script below it.\n\n" + HELP);
+    } else {
+      const title = text.slice(0, nl).replace(/^#+\s*/, "").trim().slice(0, 80);
+      const body = text.slice(nl + 1).trim();
+      const i = list.findIndex((s) => s.title.toLowerCase() === title.toLowerCase());
+      const item = { title, text: body, updated: Date.now() };
+      if (i >= 0) list[i] = item; else list.push(item);
+      await save(env, list);
+      await reply(`✅ ${i >= 0 ? "Replaced" : "Added"}: ${title} (${words(body)} words, about ${Math.max(1, Math.round(words(body) / 150))} min)\nhttps://jaysmarti.com/tele`);
+    }
+  }
+  return new Response("ok");
+}
+
+function words(t) {
+  return (t.match(/\S+/g) || []).length;
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+}
