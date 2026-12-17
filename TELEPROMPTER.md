@@ -19,6 +19,22 @@ A teleprompter for filming. Scripts are sent from Telegram (or by Claude), and t
 Editing the text box on the tablet changes that tablet only. When the script is sent again, the new version
 replaces those local edits. **Load saved script** throws the local edits away.
 
+## Phone remote: jaysmarti.com/tele/remote
+
+Control the tablet from your phone while filming (both need internet).
+
+1. On the tablet, open **jaysmarti.com/tele**. Under Start it shows **"Phone remote: … enter code 123456"**.
+   The code belongs to that tablet and never changes.
+2. On the phone, open **jaysmarti.com/tele/remote**, type the code, tap **Connect**. The phone remembers it.
+   The tablet then shows "phone connected ✅", and the phone shows "Tablet connected" plus the script title.
+3. Phone buttons: big **START / PAUSE / PLAY**, **Back / Top / Skip**, **Slower / Faster** (current speed in the
+   middle), **A− / A+** text, **Edit** (back to the text screen). The menu at the top switches scripts. The green
+   bar shows how far through the script you are. The phone vibrates on each tap and its screen stays on.
+4. Started from the phone, the tablet doesn't go full screen (browsers only allow that from a tap on the tablet).
+   For full screen, tap Start on the tablet once and control the rest from the phone.
+
+"change code" (top right on the phone) pairs it with a different tablet.
+
 ## Adding scripts
 
 ### Jay: Telegram bot @Jay_Teleprompter_bot
@@ -74,6 +90,7 @@ tablet ◀───────────  jaysmarti.com/tele/scripts ◀┘  
 | Piece | Where |
 |---|---|
 | Page | `tele.html` (served as `/tele`, noindex) |
+| Phone remote | `tele-remote.html` (served as `/tele/remote`). Phone and tablet both open a WebSocket to `/tele/ws?room=<code>`; the `TeleRoom` Durable Object (binding `ROOMS`, SQLite-backed, free plan) passes commands to the tablet and the tablet's state back. Needs the account's workers.dev subdomain to exist (created 2026-12-17) |
 | Bot + API | `worker.js`. Runs only for `/tele/*` (`run_worker_first` in `wrangler.jsonc`); every other URL is served straight from the static files |
 | Storage | Cloudflare KV namespace `tele`, bound as `TELE`. Keys: `scripts`, `owner` (Jay's Telegram id) |
 | Bot token | Worker secret `TELEGRAM_TOKEN`, set in the Cloudflare dashboard (Workers → jaysmarti-github-io → Settings → Variables and Secrets). Never in the repo |
@@ -92,6 +109,9 @@ Free on Cloudflare's free plan. Nothing runs on the PC.
 | Page shows "No scripts yet" | Storage is empty. Send a script (title + text in ONE message), then reload |
 | `+ text` says "No script to add to yet" | Create a script first; `+` only appends |
 | Script not on the tablet | Reload the page. Check `/list` in the bot or `python tele_push.py --list` |
+| Phone says "Waiting for the tablet…" | Open or reload jaysmarti.com/tele on the tablet and check the code matches |
+| Phone remote buttons do nothing | Both devices online? Reload both pages; they reconnect on their own within ~2 s |
+| Build fails with "You need a workers.dev subdomain" | Open Workers & Pages in the Cloudflare dashboard once, then redeploy |
 | Need a new Claude key | Make a new random `TELE_PUSH_KEY`, put its SHA-256 in `PUSH_KEY_SHA256` in `worker.js`, push |
 
 Everything in this repo is public and so is the `/tele` page. Don't put anything private in a script.
