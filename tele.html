@@ -190,18 +190,50 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
       s.className = 'w'; words.push(n); spans.push(s);
     });
   }
-  // Walk the heard words forward through the script. A small word ("the", "and") may only move 2 words ahead,
+  // Walk the heard words forward through the script. A small word ("the", "and") only counts as the very next word,
   // so a common word said early can't make the text jump.
+  // Close enough: same word, same start ("sand"/"sanding"), or one letter off ("walnut"/"walnuts", "glued"/"glue").
+  var NUM = { '0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten' };
+  function one(a, b) {   // edit distance <= 1
+    if (Math.abs(a.length - b.length) > 1) return false;
+    var i = 0, j = 0, d = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++d > 1) return false;
+      if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+    }
+    return d + (a.length - i) + (b.length - j) <= 1;
+  }
+  function same(a, b) {
+    a = NUM[a] || a; b = NUM[b] || b;
+    if (a === b) return true;
+    if (a.length >= 4 && b.length >= 4 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)) return true;
+    return a.length >= 5 && b.length >= 5 && one(a, b);
+  }
+  function big(w) { return !SMALL[w] && w.length >= 4; }
   function advance(from, heard) {
-    var p = from;
-    heard.forEach(function (h) {
-      h = norm(h); if (!h) return;
-      for (var j = p; j < Math.min(words.length, p + 10); j++) {
-        if (words[j] !== h) continue;
-        if (j - p > 2 && (SMALL[h] || h.length < 4)) break;
+    var p = from, h = [];
+    heard.forEach(function (w) { w = norm(w); if (w) h.push(w); });
+    h.forEach(function (w) {
+      for (var j = p; j < Math.min(words.length, p + 15); j++) {
+        if (!same(words[j], w)) continue;
+        if (j > p && !big(w)) break;   // "the", "and"... only count as the very next word
         p = j + 1; break;
       }
     });
+    // Lost? (missed words, an ad-lib, a skipped line) Look up to ~80 words ahead for the last 3 words heard,
+    // in order. 2 of 3 matching, with at least one real word, is enough to jump there.
+    var tail = h.slice(-3);
+    if (tail.length >= 2) {
+      for (var k = p; k < Math.min(words.length, p + 80); k++) {
+        var hits = 0, real = false;
+        for (var m = 0; m < tail.length; m++) {
+          var w = words[k - (tail.length - 1) + m];
+          if (w && same(w, tail[m])) { hits++; if (big(tail[m])) real = true; }
+        }
+        if (hits >= 2 && real) { if (k + 1 > p) p = k + 1; break; }
+      }
+    }
     return p;
   }
   function setPos(p, keepY) {
@@ -231,7 +263,7 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
         if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { listening = false; vstat('Microphone blocked: allow it for jaysmarti.com'); }
         else if (e.error === 'network') vstat('Voice needs internet');
       };
-      rec.onend = function () { rec = null; if (listening) setTimeout(function () { if (listening && !rec) listen(true); }, 250); else vstat(''); };
+      rec.onend = function () { rec = null; if (listening) setTimeout(function () { if (listening && !rec) listen(true); }, 30); else vstat(''); };
       base = {};   // result numbers start again at 0 on every new session
       try { rec.start(); vstat('🎤'); } catch (x) {}
     } else if (!on && rec) { try { rec.stop(); } catch (x) {} }
@@ -256,7 +288,7 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
   function frame(t) {
     if (!running) return;
     if (last) {
-      if (spans.length) y += (targetY - y) * Math.min(1, (t - last) / 1000 * 5);   // glide to the word being read
+      if (spans.length) y += (targetY - y) * Math.min(1, (t - last) / 1000 * 9);   // glide to the word being read
       else {
         y += (t - last) / 1000 * speed.value * (size.value / 56);   // bigger text scrolls faster so reading pace stays the same
         var max = endY();
