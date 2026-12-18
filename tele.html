@@ -34,6 +34,10 @@
          background: linear-gradient(transparent, rgba(0,0,0,.85) 40%); transition: opacity .3s; }
   #play.running #hud { opacity: 0; }
   #play.running:hover #hud { opacity: 1; }
+  /* Follow my voice: words already read go grey, the next word is yellow */
+  #scroller .w.said { color: #6a6a6a; }
+  #scroller .w.now { color: #ffd54a; }
+  #vstat { position: fixed; top: 8px; right: 12px; font-size: 15px; color: #888; pointer-events: none; }
   #count { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: none; align-items: center; justify-content: center; font-size: 30vmin; font-weight: bold; background: rgba(0,0,0,.6); }
 </style>
 </head>
@@ -51,6 +55,7 @@
     <label><input type="checkbox" id="mirror"> Mirror</label>
     <label title="Camera on top of the tablet: read right under the lens"><input type="checkbox" id="linetop"> Line at top</label>
     <label title="Narrow text column so your eyes don't move side to side"><input type="checkbox" id="narrow"> Narrow</label>
+    <label title="The tablet listens to you and moves the text to the word you are reading (needs internet and the microphone)"><input type="checkbox" id="voice"> Follow my voice</label>
     <button id="reload" title="Throw away edits on this device and load the script saved on the site">Load saved script</button>
   </div>
   <p id="remoteinfo">📱 Phone remote: open <b>jaysmarti.com/tele/remote</b> and enter code <b id="rcode" style="color:#fff;font-size:22px;letter-spacing:2px"></b> <span id="rstate"></span></p>
@@ -60,6 +65,7 @@
   <div id="scroller"></div>
   <div id="marker"></div>
   <div id="count"></div>
+  <div id="vstat"></div>
   <div id="hud">
     <button id="pp">Pause</button>
     <button id="slower">Slower</button>
@@ -88,8 +94,8 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
   mirror.checked = localStorage.getItem(K + 'mirror') === '1';
   [speed, size].forEach(function (el) { el.addEventListener('input', function () { localStorage.setItem(K + el.id, el.value); }); });
   mirror.addEventListener('change', function () { localStorage.setItem(K + 'mirror', mirror.checked ? '1' : '0'); });
-  var linetop = $('linetop'), narrow = $('narrow');
-  [linetop, narrow].forEach(function (el) {
+  var linetop = $('linetop'), narrow = $('narrow'), voice = $('voice');
+  [linetop, narrow, voice].forEach(function (el) {
     el.checked = localStorage.getItem(K + el.id) === '1';
     el.addEventListener('change', function () { localStorage.setItem(K + el.id, el.checked ? '1' : '0'); layout(); });
   });
@@ -166,6 +172,81 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
     localStorage.removeItem(K + 'text:' + cur.title); ta.value = cur.text;
   };
 
+  // ---- Follow my voice: listen with the browser's speech recognition, match the heard words to the script ----
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var words = [], spans = [], pos = 0, painted = 0, nowEl = null, targetY = 0, rec = null, listening = false, base = {};
+  var SMALL = { a:1, an:1, the:1, and:1, or:1, to:1, of:1, i:1, it:1, is:1, in:1, on:1, so:1, that:1, this:1, but:1, for:1, with:1, my:1, you:1, we:1, be:1, at:1, was:1, im:1, its:1 };
+  function norm(w) { return w.toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function build() {
+    var t = ta.value || '(no script yet)';
+    words = []; spans = []; pos = 0; painted = 0; nowEl = null; targetY = 0; base = {};
+    if (!(voice.checked && SR)) { scroller.textContent = t; return; }
+    scroller.textContent = '';
+    t.split(/(\s+)/).forEach(function (tok) {
+      if (!tok) return;
+      if (/^\s+$/.test(tok)) { scroller.appendChild(document.createTextNode(tok)); return; }
+      var s = document.createElement('span'); s.textContent = tok; scroller.appendChild(s);
+      var n = norm(tok); if (!n) return;          // "-" and the like are not spoken
+      s.className = 'w'; words.push(n); spans.push(s);
+    });
+  }
+  // Walk the heard words forward through the script. A small word ("the", "and") may only move 2 words ahead,
+  // so a common word said early can't make the text jump.
+  function advance(from, heard) {
+    var p = from;
+    heard.forEach(function (h) {
+      h = norm(h); if (!h) return;
+      for (var j = p; j < Math.min(words.length, p + 10); j++) {
+        if (words[j] !== h) continue;
+        if (j - p > 2 && (SMALL[h] || h.length < 4)) break;
+        p = j + 1; break;
+      }
+    });
+    return p;
+  }
+  function setPos(p, keepY) {
+    pos = Math.max(0, Math.min(words.length, p));
+    for (var i = Math.min(painted, pos); i < Math.max(painted, pos); i++) spans[i].className = i < pos ? 'w said' : 'w';
+    painted = pos;
+    if (nowEl) nowEl.className = nowEl.className.replace(' now', '');
+    nowEl = spans[pos] || null; if (nowEl) nowEl.className += ' now';
+    var s = spans[Math.min(pos, spans.length - 1)];
+    if (!keepY && s) targetY = Math.max(0, s.offsetTop - lineAt());
+  }
+  function onResult(e) {
+    var p = null;
+    for (var i = e.resultIndex; i < e.results.length; i++) {
+      if (base[i] === undefined) base[i] = p !== null ? p : pos;
+      p = advance(base[i], e.results[i][0].transcript.split(/\s+/));
+    }
+    if (p !== null && p > pos) setPos(p);
+  }
+  function vstat(t) { $('vstat').textContent = t; }
+  function listen(on) {
+    listening = on;
+    if (on && !rec) {
+      rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = 'en-US';
+      rec.onresult = onResult;
+      rec.onerror = function (e) {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { listening = false; vstat('Microphone blocked: allow it for jaysmarti.com'); }
+        else if (e.error === 'network') vstat('Voice needs internet');
+      };
+      rec.onend = function () { rec = null; if (listening) setTimeout(function () { if (listening && !rec) listen(true); }, 250); else vstat(''); };
+      base = {};   // result numbers start again at 0 on every new session
+      try { rec.start(); vstat('🎤'); } catch (x) {}
+    } else if (!on && rec) { try { rec.stop(); } catch (x) {} }
+  }
+  // Moving the text by hand (drag, keys, remote): carry on from the word now at the reading line
+  function manualY(v) {
+    y = Math.max(0, v);
+    if (spans.length) {
+      var i = 0, line = y + lineAt() - 5;
+      while (i < spans.length && spans[i].offsetTop < line) i++;
+      targetY = y; base = {}; setPos(i, true);
+    }
+    render();
+  }
+
   // Prompter
   var y = 0, running = false, last = 0, lock = null;
   function render() {
@@ -175,9 +256,12 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
   function frame(t) {
     if (!running) return;
     if (last) {
-      y += (t - last) / 1000 * speed.value * (size.value / 56);   // bigger text scrolls faster so reading pace stays the same
-      var max = endY();
-      if (y >= max) { y = max; setRun(false); }
+      if (spans.length) y += (targetY - y) * Math.min(1, (t - last) / 1000 * 5);   // glide to the word being read
+      else {
+        y += (t - last) / 1000 * speed.value * (size.value / 56);   // bigger text scrolls faster so reading pace stays the same
+        var max = endY();
+        if (y >= max) { y = max; setRun(false); }
+      }
     }
     last = t; render(); requestAnimationFrame(frame);
   }
@@ -186,6 +270,7 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
     tog(play, 'running', on);
     $('pp').textContent = on ? 'Pause' : 'Play';
     if (on) requestAnimationFrame(frame);
+    if (spans.length) listen(on);
   }
   function countdown(cb) {
     var c = $('count'), n = 3;
@@ -199,7 +284,8 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
     if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () {});
   }
   $('start').onclick = function () {
-    scroller.textContent = ta.value || '(no script yet)';
+    build();
+    vstat(voice.checked && !SR ? 'Voice follow does not work in this browser: auto scroll' : '');
     y = 0; play.style.display = 'block'; $('edit').style.display = 'none';
     tog(play, 'mirror', mirror.checked);
     render(); wake();
@@ -212,27 +298,27 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
     try { if (document.fullscreenElement) { var ef = document.exitFullscreen(); if (ef && ef.catch) ef.catch(function () {}); } } catch (x) {}
   }
   function nudgeSpeed(d) { speed.value = Math.max(10, Math.min(200, +speed.value + d)); localStorage.setItem(K + 'speed', speed.value); }
-  function nudgeSize(d) { size.value = Math.max(24, Math.min(140, +size.value + d)); localStorage.setItem(K + 'size', size.value); render(); }
+  function nudgeSize(d) { size.value = Math.max(24, Math.min(140, +size.value + d)); localStorage.setItem(K + 'size', size.value); render(); if (spans.length) setPos(pos); }
   $('pp').onclick = function (e) { e.stopPropagation(); setRun(!running); };
   $('slower').onclick = function (e) { e.stopPropagation(); nudgeSpeed(-10); };
   $('faster').onclick = function (e) { e.stopPropagation(); nudgeSpeed(10); };
   $('smaller').onclick = function (e) { e.stopPropagation(); nudgeSize(-6); };
   $('bigger').onclick = function (e) { e.stopPropagation(); nudgeSize(6); };
-  $('top').onclick = function (e) { e.stopPropagation(); y = 0; render(); };
+  $('top').onclick = function (e) { e.stopPropagation(); manualY(0); };
   $('exit').onclick = function (e) { e.stopPropagation(); exit(); };
   // Tap anywhere on the text = pause / play
   scroller.parentNode.addEventListener('click', function (e) { for (var n = e.target; n; n = n.parentNode) if (n.id === 'hud') return; setRun(!running); });
   // Drag / wheel to move back and forth by hand
   var ty = null;
   play.addEventListener('touchstart', function (e) { ty = e.touches[0].clientY; }, { passive: true });
-  play.addEventListener('touchmove', function (e) { if (ty === null) return; y = Math.max(0, y + (ty - e.touches[0].clientY)); ty = e.touches[0].clientY; render(); }, { passive: true });
-  play.addEventListener('wheel', function (e) { y = Math.max(0, y + e.deltaY); render(); }, { passive: true });
+  play.addEventListener('touchmove', function (e) { if (ty === null) return; var d = ty - e.touches[0].clientY; ty = e.touches[0].clientY; manualY(y + d); }, { passive: true });
+  play.addEventListener('wheel', function (e) { manualY(y + e.deltaY); }, { passive: true });
   // Keyboard (or a Bluetooth page-turner remote, which sends arrow/page keys)
   document.addEventListener('keydown', function (e) {
     if (play.style.display !== 'block') return;
     if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setRun(!running); }
-    else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); y = Math.max(0, y - 120); render(); }
-    else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); y += 120; render(); }
+    else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); manualY(y - 120); }
+    else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); manualY(y + 120); }
     else if (e.key === 'ArrowRight') nudgeSpeed(10);
     else if (e.key === 'ArrowLeft') nudgeSpeed(-10);
     else if (e.key === 'Escape') exit();
@@ -261,9 +347,9 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
       case 'slower': nudgeSpeed(-10); break;
       case 'bigger': nudgeSize(6); break;
       case 'smaller': nudgeSize(-6); break;
-      case 'back': y = Math.max(0, y - window.innerHeight * 0.3); render(); break;
-      case 'fwd': y += window.innerHeight * 0.3; render(); break;
-      case 'top': y = 0; render(); break;
+      case 'back': manualY(y - window.innerHeight * 0.3); break;
+      case 'fwd': manualY(y + window.innerHeight * 0.3); break;
+      case 'top': manualY(0); break;
       case 'exit': if (playing()) exit(); break;
       case 'pick':
         if (playing()) exit();

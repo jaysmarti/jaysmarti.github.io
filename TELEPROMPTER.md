@@ -22,6 +22,7 @@ A teleprompter for filming. Scripts are sent from Telegram (or by Claude), and t
 
 - Tablet **landscape** in a tripod tablet clamp. Action 6 mounted **on the top edge, lens centered** over the screen.
 - On /tele tick **Line at top** (reading line right under the lens) and **Narrow** (eyes don't sweep sideways).
+- **Follow my voice**: tick it and the tablet listens through its own microphone, greys out what you've read, shows the next word in yellow and moves the text with you. Pause or ad-lib and it waits; drag or use Back on the remote to jump, and it carries on from there. Needs internet (Google's speech recognition in Chrome) and a one-time **Allow microphone** prompt. The camera records its own sound, so the tablet mic being busy doesn't matter. If Android plays a beep when listening starts, turn the tablet's media/system sounds down.
   Mirror stays **off**; it's only for a glass teleprompter rig.
 - Stand/sit **3â€“4 ft** away, waist-up. Use the camera's narrowest field of view, not ultra-wide.
 - Tablet brightness high, big text, slow speed. Start recording on the camera, then drive the prompter from the phone remote.
