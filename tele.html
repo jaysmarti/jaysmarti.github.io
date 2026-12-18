@@ -21,7 +21,7 @@
   input[type=range] { width: 140px; }
   select { background: #111; color: #fff; border: 1px solid #444; border-radius: 10px; padding: 10px; font-size: 17px; max-width: 80vw; }
   /* Prompter screen */
-  #play { display: none; position: fixed; inset: 0; overflow: hidden; }
+  #play { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; }
   #scroller { position: absolute; left: 0; right: 0; top: 0; padding: 45vh 6vw 100vh; font-weight: bold; line-height: 1.35; white-space: pre-wrap; will-change: transform; }
   #play.mirror #scroller { transform-origin: center; }
   #marker { position: fixed; left: 0; right: 0; top: 40vh; height: 0; border-top: 2px solid rgba(255, 60, 60, .55); pointer-events: none; }
@@ -34,7 +34,7 @@
          background: linear-gradient(transparent, rgba(0,0,0,.85) 40%); transition: opacity .3s; }
   #play.running #hud { opacity: 0; }
   #play.running:hover #hud { opacity: 1; }
-  #count { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; font-size: 30vmin; font-weight: bold; background: rgba(0,0,0,.6); }
+  #count { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: none; align-items: center; justify-content: center; font-size: 30vmin; font-weight: bold; background: rgba(0,0,0,.6); }
 </style>
 </head>
 <body>
@@ -72,11 +72,15 @@
 </div>
 
 <script>
+// Show any script error on the page, so a problem on an old tablet is visible instead of a silent blank box
+window.onerror = function (m, src, line) { var p = document.getElementById('rstate'); if (p) p.textContent = ' · error: ' + m + ' (line ' + line + ')'; };
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var K = 'tele.v1.';
   var ta = $('text'), speed = $('speed'), size = $('size'), mirror = $('mirror');
   var play = $('play'), scroller = $('scroller');
+  // classList.toggle(name, force) is missing on old Android browsers
+  function tog(el, c, on) { if (on) el.classList.add(c); else el.classList.remove(c); }
 
   // Settings remembered per device
   speed.value = localStorage.getItem(K + 'speed') || speed.value;
@@ -90,8 +94,8 @@
     el.addEventListener('change', function () { localStorage.setItem(K + el.id, el.checked ? '1' : '0'); layout(); });
   });
   function layout() {
-    play.classList.toggle('linetop', linetop.checked);
-    play.classList.toggle('narrow', narrow.checked);
+    tog(play, 'linetop', linetop.checked);
+    tog(play, 'narrow', narrow.checked);
   }
   layout();
   function lineAt() { return window.innerHeight * (linetop.checked ? 0.09 : 0.45); }   // = #scroller padding-top
@@ -119,11 +123,22 @@
     if (local !== null && base !== cur.text) { localStorage.removeItem(K + 'text:' + cur.title); local = null; }
     ta.value = local !== null ? local : cur.text;
   }
-  function grab(u) {
-    return fetch(u + '?nc=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
+  // XMLHttpRequest, not fetch/Promise: old Android tablets' browsers don't have those.
+  function grab(u, cb) {
+    var x = new XMLHttpRequest(), done = false;
+    function fin(t) { if (!done) { done = true; cb(t); } }
+    x.open('GET', u + '?nc=' + Date.now(), true);
+    x.timeout = 15000;
+    x.onload = function () { fin(x.status === 200 ? x.responseText : ''); };
+    x.onerror = x.ontimeout = function () { fin(''); };
+    x.send();
+  }
+  function grabAll(urls, cb) {
+    var out = [], left = urls.length;
+    urls.forEach(function (u, i) { grab(u, function (t) { out[i] = t; if (--left === 0) cb(out); }); });
   }
   // Scripts sent to the Telegram bot, then scripts Claude put in the repo's tele.txt. Same title: the bot's wins.
-  Promise.all([grab('/tele/scripts'), grab('tele.txt')]).then(function (r) {
+  grabAll(['/tele/scripts', '/tele.txt'], function (r) {
       var bot = r[0].trim() ? parse(r[0]) : [], file = r[1].trim() ? parse(r[1]) : [];
       var seen = {};
       scripts = [];
@@ -168,7 +183,7 @@
   }
   function setRun(on) {
     running = on; last = 0;
-    play.classList.toggle('running', on);
+    tog(play, 'running', on);
     $('pp').textContent = on ? 'Pause' : 'Play';
     if (on) requestAnimationFrame(frame);
   }
@@ -186,15 +201,15 @@
   $('start').onclick = function () {
     scroller.textContent = ta.value || '(no script yet)';
     y = 0; play.style.display = 'block'; $('edit').style.display = 'none';
-    play.classList.toggle('mirror', mirror.checked);
+    tog(play, 'mirror', mirror.checked);
     render(); wake();
-    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+    try { var fs = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (fs && fs.catch) fs.catch(function () {}); } catch (x) {}
     countdown(function () { setRun(true); });
   };
   function exit() {
     setRun(false); play.style.display = 'none'; $('edit').style.display = 'flex';
-    if (lock) { lock.release().catch(function () {}); lock = null; }
-    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+    if (lock) { try { lock.release(); } catch (x) {} lock = null; }
+    try { if (document.fullscreenElement) { var ef = document.exitFullscreen(); if (ef && ef.catch) ef.catch(function () {}); } } catch (x) {}
   }
   function nudgeSpeed(d) { speed.value = Math.max(10, Math.min(200, +speed.value + d)); localStorage.setItem(K + 'speed', speed.value); }
   function nudgeSize(d) { size.value = Math.max(24, Math.min(140, +size.value + d)); localStorage.setItem(K + 'size', size.value); render(); }
@@ -206,7 +221,7 @@
   $('top').onclick = function (e) { e.stopPropagation(); y = 0; render(); };
   $('exit').onclick = function (e) { e.stopPropagation(); exit(); };
   // Tap anywhere on the text = pause / play
-  scroller.parentNode.addEventListener('click', function (e) { if (e.target.closest('#hud')) return; setRun(!running); });
+  scroller.parentNode.addEventListener('click', function (e) { for (var n = e.target; n; n = n.parentNode) if (n.id === 'hud') return; setRun(!running); });
   // Drag / wheel to move back and forth by hand
   var ty = null;
   play.addEventListener('touchstart', function (e) { ty = e.touches[0].clientY; }, { passive: true });
