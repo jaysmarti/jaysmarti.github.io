@@ -58,7 +58,7 @@
     <label title="The tablet listens to you and moves the text to the word you are reading (needs internet and the microphone)"><input type="checkbox" id="voice"> Follow my voice</label>
     <button id="reload" title="Throw away edits on this device and load the script saved on the site">Load saved script</button>
   </div>
-  <p id="remoteinfo">📱 Phone remote: open <b>jaysmarti.com/tele/remote</b> and enter code <b id="rcode" style="color:#fff;font-size:22px;letter-spacing:2px"></b> <span id="rstate"></span></p>
+  <p id="loadinfo"></p>📱 Phone remote: open <b>jaysmarti.com/tele/remote</b> and enter code <b id="rcode" style="color:#fff;font-size:22px;letter-spacing:2px"></b> <span id="rstate"></span></p>
 </div>
 
 <div id="play">
@@ -126,17 +126,20 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
     cur = scripts[i]; if (!cur) return;
     localStorage.setItem(K + 'pick', cur.title);
     var local = localStorage.getItem(K + 'text:' + cur.title), base = localStorage.getItem(K + 'base:' + cur.title);
-    if (local !== null && base !== cur.text) { localStorage.removeItem(K + 'text:' + cur.title); local = null; }
+    // An emptied box on this device is not an edit worth keeping: show the saved script instead
+    if (local !== null && (base !== cur.text || !local.trim())) { localStorage.removeItem(K + 'text:' + cur.title); local = null; }
     ta.value = local !== null ? local : cur.text;
   }
   // XMLHttpRequest, not fetch/Promise: old Android tablets' browsers don't have those.
+  var loadErr = [];
   function grab(u, cb) {
     var x = new XMLHttpRequest(), done = false;
     function fin(t) { if (!done) { done = true; cb(t); } }
     x.open('GET', u + '?nc=' + Date.now(), true);
     x.timeout = 15000;
-    x.onload = function () { fin(x.status === 200 ? x.responseText : ''); };
-    x.onerror = x.ontimeout = function () { fin(''); };
+    x.onload = function () { if (x.status !== 200) loadErr.push(u + ' → HTTP ' + x.status); fin(x.status === 200 ? x.responseText : ''); };
+    x.onerror = function () { loadErr.push(u + ' → blocked or no connection'); fin(''); };
+    x.ontimeout = function () { loadErr.push(u + ' → timed out'); fin(''); };
     x.send();
   }
   function grabAll(urls, cb) {
@@ -144,6 +147,7 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
     urls.forEach(function (u, i) { grab(u, function (t) { out[i] = t; if (--left === 0) cb(out); }); });
   }
   // Scripts sent to the Telegram bot, then scripts Claude put in the repo's tele.txt. Same title: the bot's wins.
+  $('loadinfo').textContent = 'Loading scripts…';
   grabAll(['/tele/scripts', '/tele.txt'], function (r) {
       var bot = r[0].trim() ? parse(r[0]) : [], file = r[1].trim() ? parse(r[1]) : [];
       var seen = {};
@@ -160,7 +164,10 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
         if (s.title === want) sel = i;
       });
       pick.value = sel; show(sel);
-      pick.parentNode.style.display = scripts.length > 1 ? 'flex' : 'none';
+      var real = scripts.filter(function (s) { return s.text && s.title !== 'No scripts yet'; }).length;
+      $('loadinfo').textContent = loadErr.length ? '⚠ Could not load scripts: ' + loadErr.join(', ')
+        : real ? '✅ ' + real + ' script' + (real > 1 ? 's' : '') + ' loaded' : 'No scripts saved yet: send one to the Telegram bot';
+      $('loadinfo').style.color = loadErr.length ? '#ff8a80' : '#8c8';
     });
   pick.addEventListener('change', function () { show(+pick.value); });
   ta.addEventListener('input', function () {
