@@ -1,0 +1,15 @@
+{
+ "store": "https://www.walmart.com/creator/storefront?creator=jaysmarti",
+ "note": "Items from my Walmart Creator collection 'Dewalt tools'. 'link' is optional: paste the item's affiliate link from the Walmart Creator extension ('Copy affiliate link'); without one the Buy button opens my storefront.",
+ "items": [
+  {"id": "845288613", "name": "DEWALT 5-Inch Random Orbit Sander (DWE6423)", "img": "seo/DEWALT-Random-Orbit-Sander-Variable-Speed-5-Inch-DWE6423_7f942011-9ff9-406f-b6b5-156d07d041b3.0559405d3f78d68beaf51b53c50c209e.jpeg"},
+  {"id": "793842120", "name": "DEWALT 20V MAX XR Compact Router (DCW600B)", "img": "seo/DEWALT-DCW600B-20V-MAX-XR-CMPCT-Metal-Fixed-Base-Router_bf538aae-e28b-4675-9ec0-ce2fb2510d10_1.7fe6453b052982a43a739292d2df8e88.jpeg"},
+  {"id": "532896048", "name": "DEWALT 20V MAX 7-1/4\" Cordless Miter Saw (DCS361B)", "img": "seo/Dewalt-DCS361B-20V-MAX-7-1-4-Inch-Cordless-Miter-Saw-Tool-Only_5e524e57-f783-4ed0-a5f3-b35284d6a18c.f9307049c980df8de023ca58cb65b6d6.jpeg"},
+  {"id": "611328265", "name": "DEWALT 20V MAX 3-1/4\" Brushless Hand Planer (DCP580B)", "img": "seo/DEWALT-Max-3-1-4-20V-Brushless-Carpenter-Handheld-and-Planer-DCP580B-Bare-Tool_1222e53f-aa57-487e-ac24-64f31a56851d_1.44e949e2a1b18305f9ae8b0c18c7cb7c.jpeg"},
+  {"id": "3741971493", "name": "DEWALT 20V MAX XR Brushless Jigsaw (DCS334B)", "img": "seo/DEWALT-20V-MAX-XR-Brushless-Cordless-Jigsaw-DCS334B-3-200-SPM-4-Position-Orbital-Action-LED-Light-Tool-Only_b6137a4e-3c86-4e57-90a4-8cd835494732.ea97a90d8cb142aa98bba368ef08f705.png"},
+  {"id": "2814230491", "name": "DEWALT ATOMIC 20V Drill + Impact Driver Combo Kit (DCK225D2)", "img": "seo/DEWALT-ATOMIC-20V-MAX-Brushless-2-Tool-Combo-Kit-DCK225D2-Compact-Drill-Driver-and-Impact-Driver-2-2-0Ah-Batteries-Charger-and-Bag_d767d4ec-957c-435c-867d-79cf107f2ab6.0c0a9fd20927285bb8fadd8f44da1815.png"},
+  {"id": "5597801640", "name": "DEWALT 20V Oscillating Multi-Tool (DCS356B)", "img": "seo/DEWALT-DCS356B-20V-Cordless-Electric-Multi-Tool-Oscillating-Power-Tool_6418c6a1-56dd-4caa-8a60-ec8283c0c17d.321ee148e757c4787d2df82ed8fc9157.jpeg"},
+  {"id": "2175916549", "name": "DEWALT 20V MAX XR Brushless Reciprocating Saw (DCS382B)", "img": "seo/DEWALT-20V-MAX-XR-Brushless-Reciprocating-Saw-DCS382B-1-1-8-in-Stroke-Variable-Speed-LED-Light-Tool-Only_2212586f-160c-44f8-800c-b6c9f090676e.bca748dd72ea68c6f4f73f4a97ff3c78.jpeg"},
+  {"id": "591674994", "name": "DEWALT DPG82 Anti-Fog Safety Goggles", "img": "seo/DeWalt-DPG82-11-Clear-Anti-Fog-Concealer-Safety-Goggles_dd0fa5e2-8585-4b47-9f39-5f9d914deb01_1.5e21ac166948e9e9bdb0e07fd0203501.jpeg"}
+ ]
+}

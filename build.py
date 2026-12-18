@@ -270,9 +270,29 @@ def item_page(it, link, price):
     (ROOT / "handmade" / f"{it['id']}.html").write_text(html_, encoding="utf-8")
 
 
+def walmart_cards():
+    """Walmart section (walmart.json): product photo + blue Buy button. An item's own affiliate link if it has one
+    (Walmart Creator extension, 'Copy affiliate link'), otherwise my storefront, which tracks the commission itself."""
+    w = json.loads((ROOT / "walmart.json").read_text(encoding="utf-8"))
+    out = []
+    for it in w["items"]:
+        link = it.get("link") or w["store"]
+        img = f"https://i5.walmartimages.com/{it['img']}?odnHeight=400&odnWidth=400&odnBg=FFFFFF"
+        out.append(f"""    <article class="card wm">
+      <a class="wmthumb" href="{e(link)}" target="_blank" rel="sponsored noopener" tabindex="-1" aria-hidden="true"><img src="{e(img)}" alt="" loading="lazy" width="400" height="400"></a>
+      <div class="body">
+        <h3>{e(it['name'])}</h3>
+        <a class="buy wmbuy" href="{e(link)}" target="_blank" rel="sponsored noopener" title="Buy on Walmart" aria-label="Buy {e(it['name'])} on Walmart" data-goatcounter-click="Walmart click: {e(it['name'])}" data-goatcounter-title="walmart section"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-walmart"/></svg><span>Buy</span></a>
+      </div>
+    </article>""")
+    return "\n".join(out), w["store"], len(w["items"])
+
+
+wm_cards, wm_store, wm_n = walmart_cards()
 tpl = (ROOT / "index.template.html").read_text(encoding="utf-8")
 out = tpl.replace("{{COUNT}}", str(len(counted))).replace("{{CHIPS}}", chips).replace(
-    "{{CARDS}}", "\n".join(card(p) for p in products)).replace("{{MY_CARDS}}", my_cards())
+    "{{CARDS}}", "\n".join(card(p) for p in products)).replace("{{MY_CARDS}}", my_cards()).replace(
+    "{{WALMART_CARDS}}", wm_cards).replace("{{WALMART_STORE}}", e(wm_store)).replace("{{WALMART_COUNT}}", str(wm_n))
 assert "{{" not in out
 (ROOT / "index.html").write_text(out, encoding="utf-8")
 print("index.html:", len(products), "products")
