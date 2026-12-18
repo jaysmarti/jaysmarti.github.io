@@ -58,7 +58,9 @@
     <label title="The tablet listens to you and moves the text to the word you are reading (needs internet and the microphone)"><input type="checkbox" id="voice"> Follow my voice</label>
     <button id="reload" title="Throw away edits on this device and load the script saved on the site">Load saved script</button>
   </div>
-  <p id="loadinfo"></p>📱 Phone remote: open <b>jaysmarti.com/tele/remote</b> and enter code <b id="rcode" style="color:#fff;font-size:22px;letter-spacing:2px"></b> <span id="rstate"></span></p>
+  <p id="loadinfo" style="color:#ff8a80">⚠ The page code did not start, so scripts and Start won't work. JavaScript may be turned off for this site (Chrome: ⋮ → Settings → Site settings → JavaScript → Allowed), or this link opened in another app's built-in browser: open it in Chrome instead.</p>
+  <noscript><p style="color:#ff8a80;font-size:18px">⚠ JavaScript is OFF in this browser. Chrome: ⋮ → Settings → Site settings → JavaScript → Allowed, then reload.</p></noscript>
+  <p id="browser" style="color:#666;font-size:12px"></p>📱 Phone remote: open <b>jaysmarti.com/tele/remote</b> and enter code <b id="rcode" style="color:#fff;font-size:22px;letter-spacing:2px"></b> <span id="rstate"></span></p>
 </div>
 
 <div id="play">
@@ -147,7 +149,10 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
     urls.forEach(function (u, i) { grab(u, function (t) { out[i] = t; if (--left === 0) cb(out); }); });
   }
   // Scripts sent to the Telegram bot, then scripts Claude put in the repo's tele.txt. Same title: the bot's wins.
-  $('loadinfo').textContent = 'Loading scripts…';
+  $('loadinfo').textContent = 'Loading scripts…'; $('loadinfo').style.color = '#aaa';
+  // Which browser really opened the page (an app's built-in browser can be very old)
+  var ua = navigator.userAgent, cv = ua.match(/Chrome\/(\d+)/), wv = /; wv\)|Telegram|FBAN|FBAV|Instagram/.test(ua);
+  $('browser').textContent = 'Browser: ' + (wv ? 'app built-in browser ' : '') + (cv ? 'Chrome ' + cv[1] : ua.slice(0, 80));
   grabAll(['/tele/scripts', '/tele.txt'], function (r) {
       var bot = r[0].trim() ? parse(r[0]) : [], file = r[1].trim() ? parse(r[1]) : [];
       var seen = {};
