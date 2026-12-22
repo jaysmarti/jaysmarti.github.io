@@ -12,14 +12,17 @@ ROOT = Path(__file__).parent
 products = json.loads((ROOT / "products.json").read_text(encoding="utf-8"))
 products.sort(key=lambda p: p["date"], reverse=True)  # newest first...
 products.sort(key=lambda p: (p.get("pin", 999), p["cat"] != "Woodworking"))  # ...pinned on top, then Woodworking, then the rest
-CATS = ["Woodworking", "Shop", "Tech", "Car", "Home", "Handmade"]   # 12-22: Handmade last (all sold right now)
-LABEL = {"Handmade": "🪵 My woodwork", "Woodworking": "🪚 Woodworking", "Shop": "🔧 Garage", "Tech": "💻 Tech", "Car": "🚗 Car", "Home": "🏠 Home"}
+CATS = ["Tools", "Tech", "Car", "Home", "Handmade"]   # 12-22: Handmade last (all sold right now)
+LABEL = {"Handmade": "🪵 My woodwork", "Tools": "🔧 Tools", "Tech": "💻 Tech", "Car": "🚗 Car", "Home": "🏠 Home"}
+# 12-22 Jay: Woodworking + Shop (garage) show as ONE chip, "Tools". products.json keeps its own cat values.
+GROUP = {"Woodworking": "Tools", "Shop": "Tools"}
+chip_cat = lambda c: GROUP.get(c, c)
 e = html.escape
 
 
 def card(p):
     v = p["video"]
-    return f"""    <article class="card" data-cat="{p['cat']}" data-q="{e((p['name'] + ' ' + p['video_title']).lower())}">
+    return f"""    <article class="card" data-cat="{chip_cat(p['cat'])}" data-q="{e((p['name'] + ' ' + p['video_title']).lower())}">
       <button class="thumb" data-v="{v}" aria-label="Play video: {e(p['video_title'])}">
         <img src="https://i.ytimg.com/vi/{v}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
         <span class="play" aria-hidden="true"></span>
@@ -34,8 +37,8 @@ def card(p):
 mine = [{"cat": i.get("cat", "Woodworking")} for i in json.loads((ROOT / "shop.json").read_text(encoding="utf-8"))]
 counted = products + mine  # my handmade items sit in the same grid, so they count in the chips and the search box
 chips = '<button class="chip on" data-f="all">All</button>' + "".join(
-    f'<button class="chip" data-f="{c}">{LABEL[c]} <small>{sum(p["cat"] == c for p in counted)}</small></button>'
-    for c in CATS if any(p["cat"] == c for p in counted))
+    f'<button class="chip" data-f="{c}">{LABEL[c]} <small>{sum(chip_cat(p["cat"]) == c for p in counted)}</small></button>'
+    for c in CATS if any(chip_cat(p["cat"]) == c for p in counted))
 
 def my_cards():
     """Cards for my own handmade items (shop.json), same look as the product cards, Buy button with my logo.
@@ -69,7 +72,7 @@ def my_cards():
             media = (f'<a class="mythumb" href="{e(it["photo"])}" target="_blank" rel="noopener">{badge}'
                      f'<img src="{e(it["photo"])}" alt="{e(it["name"])}, made by Jay" width="960" height="444"></a>')
         q = e((it["short"] + " " + it["name"] + " handmade walnut cutting board").lower())
-        (sold_out if it.get("sold") else out).append(f"""    <article class="card mine" data-cat="{e(it.get('cat', 'Woodworking'))}" data-q="{q}">
+        (sold_out if it.get("sold") else out).append(f"""    <article class="card mine" data-cat="{e(chip_cat(it.get('cat', 'Woodworking')))}" data-q="{q}">
       {media}
       <div class="body">
         <h3 title="{e(it['description'])}"><a class="itemlink" href="{page}">{e(it['short'])}{', ' + price if price else ''}</a></h3>
