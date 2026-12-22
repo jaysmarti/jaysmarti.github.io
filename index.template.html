@@ -59,7 +59,7 @@
   .bar .store svg { width: 26px; height: 26px; }
   #picks { padding-top: 14px; }
   @media (max-width: 760px) { #picks { padding-top: 62px; } } /* keep the first row clear of the light/dark button */
-  .shop { max-width: 1180px; margin: 0 auto; padding: 10px 16px 10px; }
+  .shop { max-width: 1760px; margin: 0 auto; padding: 10px 16px 10px; }
   .shop h2 { text-align: center; font-size: 1.15rem; margin: 4px 0 2px; }
   .disc { text-align: center; color: var(--muted); font-size: .78rem; margin: 0 0 10px; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin-bottom: 14px; }
@@ -68,13 +68,13 @@
   .chip small { color: var(--muted); font-variant-numeric: tabular-nums; }
   /* 12-22 (Gemini + Muse review): chips on their own row, search + store links below.
      Phones: ONE swipeable row of chips (fade at the right edge hints there is more), full-width search. */
-  .bar { flex-direction: column; gap: 10px; }
+  .bar { gap: 10px 14px; }   /* big screens: chips and search/storefront share one row when they fit */
   .chips, .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
   .acts { gap: 12px; }
   .wmlink { color: var(--muted); font-size: .85rem; text-decoration: underline; }
   .wmlink:hover { color: var(--text); }
   @media (max-width: 600px) {
-    .bar { align-items: stretch; }
+    .bar { flex-direction: column; align-items: stretch; }
     .chips, .acts { width: 100%; min-width: 0; }
     .chips { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; padding-bottom: 2px;
              -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
