@@ -65,7 +65,23 @@
   .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin-bottom: 14px; }
   .chip { border: 1px solid var(--ring); background: var(--card); color: var(--text); border-radius: 999px; padding: 7px 14px; min-height: 44px;
           font: inherit; font-size: .88rem; cursor: pointer; }
-  .chip small { color: var(--muted); }
+  .chip small { color: var(--muted); font-variant-numeric: tabular-nums; }
+  /* 12-22 (Gemini + Muse review): chips on their own row, search + store links below.
+     Phones: ONE swipeable row of chips (fade at the right edge hints there is more), full-width search. */
+  .bar { flex-direction: column; gap: 10px; }
+  .chips, .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+  .acts { gap: 12px; }
+  .wmlink { color: var(--muted); font-size: .85rem; text-decoration: underline; }
+  .wmlink:hover { color: var(--text); }
+  @media (max-width: 600px) {
+    .bar { align-items: stretch; }
+    .chips, .acts { width: 100%; min-width: 0; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; padding-bottom: 2px;
+             -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: none; white-space: nowrap; }
+    .acts #q { flex: 1 1 100%; width: auto; }
+  }
   .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   .chip.on small { color: #fff; opacity: .8; }
   #q { border: 1px solid var(--ring); background: var(--card); color: var(--text); border-radius: 999px; padding: 8px 14px;
@@ -167,16 +183,15 @@
 
 <section class="shop" id="picks">
   <div class="bar">
-    {{CHIPS}}
+    <div class="chips">{{CHIPS}}</div>
+    <div class="acts">
+    <input id="q" type="search" placeholder="Search {{COUNT}} products" aria-label="Search products">
     <a class="store" href="https://www.amazon.com/shop/jaysmarti?tag=jaysmartibio-20" target="_blank" rel="noopener" data-goatcounter-click="click-amazon" data-goatcounter-title="Amazon storefront (filter bar)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg>
       <span class="long">My Amazon Storefront</span><span class="short">Amazon Store</span>
     </a>
-    <a class="store wmstore" href="#walmart" data-goatcounter-click="jump-walmart" data-goatcounter-title="Walmart section (filter bar)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-walmart"/></svg>
-      <span>Walmart</span>
-    </a>
-    <input id="q" type="search" placeholder="Search {{COUNT}} products" aria-label="Search products">
+    <a class="wmlink" href="#walmart" data-goatcounter-click="jump-walmart" data-goatcounter-title="Walmart section (filter bar)">Walmart picks &darr;</a>
+    </div>
   </div>
   <div class="grid">
 {{MY_CARDS}}
