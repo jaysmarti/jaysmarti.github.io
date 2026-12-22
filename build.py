@@ -12,8 +12,8 @@ ROOT = Path(__file__).parent
 products = json.loads((ROOT / "products.json").read_text(encoding="utf-8"))
 products.sort(key=lambda p: p["date"], reverse=True)  # newest first...
 products.sort(key=lambda p: (p.get("pin", 999), p["cat"] != "Woodworking"))  # ...pinned on top, then Woodworking, then the rest
-CATS = ["Handmade", "Woodworking", "Shop", "Tech", "Car", "Home"]
-LABEL = {"Handmade": "Handmade", "Woodworking": "Woodworking", "Shop": "Shop & Garage", "Tech": "Tech", "Car": "Car", "Home": "Home"}
+CATS = ["Woodworking", "Shop", "Tech", "Car", "Home", "Handmade"]   # 12-22: Handmade last (all sold right now)
+LABEL = {"Handmade": "My woodwork", "Woodworking": "Woodworking tools", "Shop": "Garage", "Tech": "Tech", "Car": "Car", "Home": "Home"}
 e = html.escape
 
 
@@ -46,7 +46,7 @@ def my_cards():
     items = json.loads((ROOT / "shop.json").read_text(encoding="utf-8"))
     links = json.loads((ROOT / "shop_links.json").read_text(encoding="utf-8")) if (ROOT / "shop_links.json").exists() else {}
     mode = "test" if "--test" in sys.argv else "live"
-    out = []
+    out, sold_out = [], []   # 12-22: sold pieces go BELOW the Amazon picks, pieces for sale stay on top
     for it in items:
         link = links.get(mode, {}).get(it["id"])
         c = it.get("price_cents")   # a sold piece may have no price
@@ -69,14 +69,14 @@ def my_cards():
             media = (f'<a class="mythumb" href="{e(it["photo"])}" target="_blank" rel="noopener">{badge}'
                      f'<img src="{e(it["photo"])}" alt="{e(it["name"])}, made by Jay" width="960" height="444"></a>')
         q = e((it["short"] + " " + it["name"] + " handmade walnut cutting board").lower())
-        out.append(f"""    <article class="card mine" data-cat="{e(it.get('cat', 'Woodworking'))}" data-q="{q}">
+        (sold_out if it.get("sold") else out).append(f"""    <article class="card mine" data-cat="{e(it.get('cat', 'Woodworking'))}" data-q="{q}">
       {media}
       <div class="body">
         <h3 title="{e(it['description'])}"><a class="itemlink" href="{page}">{e(it['short'])}{', ' + price if price else ''}</a></h3>
         {btn}
       </div>
     </article>""")
-    return "\n".join(out)
+    return "\n".join(out), "\n".join(sold_out)
 
 
 def item_page(it, link, price):
@@ -289,9 +289,10 @@ def walmart_cards():
 
 
 wm_cards, wm_store, wm_n = walmart_cards()
+for_sale, sold_cards = my_cards()
 tpl = (ROOT / "index.template.html").read_text(encoding="utf-8")
 out = tpl.replace("{{COUNT}}", str(len(counted))).replace("{{CHIPS}}", chips).replace(
-    "{{CARDS}}", "\n".join(card(p) for p in products)).replace("{{MY_CARDS}}", my_cards()).replace(
+    "{{CARDS}}", "\n".join(card(p) for p in products)).replace("{{MY_CARDS}}", for_sale).replace("{{SOLD_CARDS}}", sold_cards).replace(
     "{{WALMART_CARDS}}", wm_cards).replace("{{WALMART_STORE}}", e(wm_store)).replace("{{WALMART_COUNT}}", str(wm_n))
 assert "{{" not in out
 (ROOT / "index.html").write_text(out, encoding="utf-8")

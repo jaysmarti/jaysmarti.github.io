@@ -115,7 +115,9 @@
   .mybuy img { width: 22px; height: 22px; border-radius: 50%; margin: 1px 0 3px; background: #fff; }
   .mybuy.sold { background: #888; }
   /* Handmade cards: corner badge; a full-width line separates them from the Amazon picks */
-  .sep { grid-column: 1 / -1; width: 100%; border: 0; border-top: 2px solid var(--ring); margin: 4px 0; }
+  .sep { grid-column: 1 / -1; width: 100%; border-top: 2px solid var(--ring); margin: 14px 0 0; padding-top: 10px;
+         color: var(--muted); font-size: .9rem; font-weight: 600; }
+  .sep ~ .card.mine { opacity: .85; }
   .card.mine .thumb, .card.mine .mythumb { position: relative; }
   .badge { position: absolute; left: 8px; top: 8px; z-index: 2; background: #1f7a3a; color: #fff; font-size: .72rem; font-weight: 800;
            padding: 3px 9px; border-radius: 999px; letter-spacing: .02em; box-shadow: 0 1px 4px rgba(0,0,0,.3); pointer-events: none; }
@@ -165,7 +167,7 @@
 
 <section class="shop" id="picks">
   <div class="bar">
-    <button class="chip on" data-f="all">All</button><button class="chip" data-f="Handmade">Handmade <small>4</small></button><button class="chip" data-f="Woodworking">Woodworking <small>9</small></button><button class="chip" data-f="Shop">Shop & Garage <small>9</small></button><button class="chip" data-f="Tech">Tech <small>7</small></button><button class="chip" data-f="Car">Car <small>5</small></button><button class="chip" data-f="Home">Home <small>16</small></button>
+    <button class="chip on" data-f="all">All</button><button class="chip" data-f="Woodworking">Woodworking tools <small>9</small></button><button class="chip" data-f="Shop">Garage <small>9</small></button><button class="chip" data-f="Tech">Tech <small>7</small></button><button class="chip" data-f="Car">Car <small>5</small></button><button class="chip" data-f="Home">Home <small>16</small></button><button class="chip" data-f="Handmade">My woodwork <small>4</small></button>
     <a class="store" href="https://www.amazon.com/shop/jaysmarti?tag=jaysmartibio-20" target="_blank" rel="noopener" data-goatcounter-click="click-amazon" data-goatcounter-title="Amazon storefront (filter bar)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg>
       <span class="long">My Amazon Storefront</span><span class="short">Amazon Store</span>
@@ -177,35 +179,7 @@
     <input id="q" type="search" placeholder="Search 50 products" aria-label="Search products">
   </div>
   <div class="grid">
-    <article class="card mine" data-cat="Handmade" data-q="end grain walnut cutting board end grain walnut cutting board with maple inlay handmade walnut cutting board">
-      <button class="thumb" data-v="u3ToC1-N0NE" aria-label="Play video: End Grain Walnut Cutting Board"><img src="img/work-endgrain-board.jpg" alt="End Grain Walnut Cutting Board with Maple Inlay, made by Jay" width="960" height="444"><span class="play" aria-hidden="true"></span></button>
-      <div class="body">
-        <h3 title="Heavy end grain walnut board with a maple brick-pattern inlay. Juice groove, hand grips on both ends, 4 non-slip feet. 23 x 14.5 x 1.75 in. Finished with food-safe mineral oil and beeswax. One of a kind: you get the board in the photos."><a class="itemlink" href="handmade/endgrain-walnut-board">End Grain Walnut Cutting Board, $249</a></h3>
-        <a class="buy mybuy sold" href="handmade/endgrain-walnut-board"><span>Sold</span></a>
-      </div>
-    </article>
-    <article class="card mine" data-cat="Handmade" data-q="live edge walnut paddle board live edge walnut paddle cutting board handmade walnut cutting board">
-      <button class="thumb" data-v="N9LhomKd9k4" aria-label="Play video: Live Edge Walnut Paddle Board"><img src="img/handmade/live-edge-walnut-board/02.jpg" alt="Live Edge Walnut Paddle Cutting Board, made by Jay" width="960" height="444"><span class="play" aria-hidden="true"></span></button>
-      <div class="body">
-        <h3 title="Live edge black walnut paddle cutting board with a handle, about 27 inches long, made from a rough walnut slab. One of a kind: you get the board in the photos."><a class="itemlink" href="handmade/live-edge-walnut-board">Live Edge Walnut Paddle Board, $99.99</a></h3>
-        <a class="buy mybuy sold" href="handmade/live-edge-walnut-board"><span>Sold</span></a>
-      </div>
-    </article>
-    <article class="card mine" data-cat="Handmade" data-q="walnut &amp; maple plate walnut and maple turned plate handmade walnut cutting board">
-      <button class="thumb" data-v="rxGSrVwJfss" aria-label="Play video: Walnut &amp; Maple Plate"><img src="img/handmade/walnut-maple-plate/01.jpg" alt="Walnut and Maple Turned Plate, made by Jay" width="960" height="444"><span class="play" aria-hidden="true"></span></button>
-      <div class="body">
-        <h3 title="A walnut and maple plate I turned on the lathe in my shop in Charlotte, NC. Sold."><a class="itemlink" href="handmade/walnut-maple-plate">Walnut &amp; Maple Plate</a></h3>
-        <a class="buy mybuy sold" href="handmade/walnut-maple-plate"><span>Sold</span></a>
-      </div>
-    </article>
-    <article class="card mine" data-cat="Handmade" data-q="walnut &amp; maple cutting board walnut and maple cutting board handmade walnut cutting board">
-      <button class="thumb" data-v="M1_GKLH9eC8" aria-label="Play video: Walnut &amp; Maple Cutting Board"><img src="img/handmade/walnut-maple-cutting-board/01.jpg" alt="Walnut and Maple Cutting Board, made by Jay" width="960" height="444"><span class="play" aria-hidden="true"></span></button>
-      <div class="body">
-        <h3 title="A walnut and maple cutting board I made in my shop in Charlotte, NC, start to finish on video. Sold."><a class="itemlink" href="handmade/walnut-maple-cutting-board">Walnut &amp; Maple Cutting Board</a></h3>
-        <a class="buy mybuy sold" href="handmade/walnut-maple-cutting-board"><span>Sold</span></a>
-      </div>
-    </article>
-    <hr class="sep" id="sep">
+
     <article class="card" data-cat="Woodworking" data-q="jorgensen mini wood planer jorgensen mini wood planer: real shop test">
       <button class="thumb" data-v="V_Kvj1nvCd8" aria-label="Play video: Jorgensen Mini Wood Planer: Real Shop Test">
         <img src="https://i.ytimg.com/vi/V_Kvj1nvCd8/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
@@ -666,6 +640,35 @@
         <a class="buy" href="https://link.amazon/B0405AtMU" target="_blank" rel="sponsored noopener" title="Buy on Amazon" aria-label="Buy VEVOR 5-Tier Garage Shelving on Amazon" data-goatcounter-click="Amazon click: VEVOR 5-Tier Garage Shelving" data-goatcounter-title="youtu.be/SesybM9bGpk"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-amazon"/></svg><span>Buy</span></a>
       </div>
     </article>
+    <div class="sep" id="sep"><span>My woodwork (sold)</span></div>
+    <article class="card mine" data-cat="Handmade" data-q="end grain walnut cutting board end grain walnut cutting board with maple inlay handmade walnut cutting board">
+      <button class="thumb" data-v="u3ToC1-N0NE" aria-label="Play video: End Grain Walnut Cutting Board"><img src="img/work-endgrain-board.jpg" alt="End Grain Walnut Cutting Board with Maple Inlay, made by Jay" width="960" height="444"><span class="play" aria-hidden="true"></span></button>
+      <div class="body">
+        <h3 title="Heavy end grain walnut board with a maple brick-pattern inlay. Juice groove, hand grips on both ends, 4 non-slip feet. 23 x 14.5 x 1.75 in. Finished with food-safe mineral oil and beeswax. One of a kind: you get the board in the photos."><a class="itemlink" href="handmade/endgrain-walnut-board">End Grain Walnut Cutting Board, $249</a></h3>
+        <a class="buy mybuy sold" href="handmade/endgrain-walnut-board"><span>Sold</span></a>
+      </div>
+    </article>
+    <article class="card mine" data-cat="Handmade" data-q="live edge walnut paddle board live edge walnut paddle cutting board handmade walnut cutting board">
+      <button class="thumb" data-v="N9LhomKd9k4" aria-label="Play video: Live Edge Walnut Paddle Board"><img src="img/handmade/live-edge-walnut-board/02.jpg" alt="Live Edge Walnut Paddle Cutting Board, made by Jay" width="960" height="444"><span class="play" aria-hidden="true"></span></button>
+      <div class="body">
+        <h3 title="Live edge black walnut paddle cutting board with a handle, about 27 inches long, made from a rough walnut slab. One of a kind: you get the board in the photos."><a class="itemlink" href="handmade/live-edge-walnut-board">Live Edge Walnut Paddle Board, $99.99</a></h3>
+        <a class="buy mybuy sold" href="handmade/live-edge-walnut-board"><span>Sold</span></a>
+      </div>
+    </article>
+    <article class="card mine" data-cat="Handmade" data-q="walnut &amp; maple plate walnut and maple turned plate handmade walnut cutting board">
+      <button class="thumb" data-v="rxGSrVwJfss" aria-label="Play video: Walnut &amp; Maple Plate"><img src="img/handmade/walnut-maple-plate/01.jpg" alt="Walnut and Maple Turned Plate, made by Jay" width="960" height="444"><span class="play" aria-hidden="true"></span></button>
+      <div class="body">
+        <h3 title="A walnut and maple plate I turned on the lathe in my shop in Charlotte, NC. Sold."><a class="itemlink" href="handmade/walnut-maple-plate">Walnut &amp; Maple Plate</a></h3>
+        <a class="buy mybuy sold" href="handmade/walnut-maple-plate"><span>Sold</span></a>
+      </div>
+    </article>
+    <article class="card mine" data-cat="Handmade" data-q="walnut &amp; maple cutting board walnut and maple cutting board handmade walnut cutting board">
+      <button class="thumb" data-v="M1_GKLH9eC8" aria-label="Play video: Walnut &amp; Maple Cutting Board"><img src="img/handmade/walnut-maple-cutting-board/01.jpg" alt="Walnut and Maple Cutting Board, made by Jay" width="960" height="444"><span class="play" aria-hidden="true"></span></button>
+      <div class="body">
+        <h3 title="A walnut and maple cutting board I made in my shop in Charlotte, NC, start to finish on video. Sold."><a class="itemlink" href="handmade/walnut-maple-cutting-board">Walnut &amp; Maple Cutting Board</a></h3>
+        <a class="buy mybuy sold" href="handmade/walnut-maple-cutting-board"><span>Sold</span></a>
+      </div>
+    </article>
   </div>
   <p class="none" id="none">Nothing found. Try another word.</p>
 </section>
@@ -823,13 +826,13 @@
   // Category chips + search.
   var cat = 'all', q = document.getElementById('q'), cards = document.querySelectorAll('#picks .card');
   function apply() {
-    var t = q.value.trim().toLowerCase(), n = 0, mine = 0;
+    var t = q.value.trim().toLowerCase(), n = 0, sold = 0;
     cards.forEach(function (c) {
       var ok = (cat === 'all' || c.dataset.cat === cat) && (!t || c.dataset.q.indexOf(t) > -1);
-      c.style.display = ok ? '' : 'none'; if (ok) { n++; if (c.classList.contains('mine')) mine++; }
+      c.style.display = ok ? '' : 'none'; if (ok) { n++; if (c.matches('.sep ~ .card')) sold++; }
     });
-    // Line between my handmade items and the Amazon picks: only when both groups are showing.
-    var sep = document.getElementById('sep'); if (sep) sep.style.display = (mine && n > mine) ? '' : 'none';
+    // "My woodwork (sold)" heading: only when some sold pieces are showing.
+    var sep = document.getElementById('sep'); if (sep) sep.style.display = sold ? '' : 'none';
     document.getElementById('none').style.display = n ? 'none' : 'block';
   }
   document.querySelectorAll('.chip').forEach(function (b) {
