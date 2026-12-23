@@ -316,8 +316,6 @@ def links_page(store_walmart, newest=4):
     buttons = ['<p class="h">🔧 Everything I tested</p>']
     buttons.append(btn("/", f"All {len(products)} products, with videos", "full site", "/img/logo-180.png", ext=False, cls=" main"))
     buttons.append(btn("https://www.amazon.com/shop/jaysmarti?tag=jaysmartibio-20", "My Amazon Storefront", "Amazon storefront"))
-    if store_walmart:
-        buttons.append(btn(store_walmart, "My Walmart picks", "Walmart"))
     buttons.append(btn("/?cat=Handmade", "🪵 Handmade by me", "handmade", ext=False))
     # Most-watched products (YouTube views, long video + Shorts) from top.json, written by
     # clips_channel\yt_stats.py --top-products. Falls back to the newest if that file is missing.
@@ -331,8 +329,9 @@ def links_page(store_walmart, newest=4):
     icon = lambda href, sym, name: (f'<a href="{href}" target="_blank" rel="noopener" aria-label="{name}" '
                                     f'data-goatcounter-click="Links: {name}"><svg viewBox="0 0 24 24"><use href="#{sym}"/></svg></a>')
     tpl_main = (ROOT / "index.template.html").read_text(encoding="utf-8")
-    syms = "\n".join(re.findall(r'<symbol id="i-(?:youtube|tiktok|instagram|amazon)".*?</symbol>', tpl_main, re.S))
+    syms = "\n".join(re.findall(r'<symbol id="i-(?:youtube|tiktok|instagram|amazon|walmart)".*?</symbol>', tpl_main, re.S))
     socials = (icon("https://www.amazon.com/shop/jaysmarti?tag=jaysmartibio-20", "i-amazon", "Amazon") +
+               (icon(store_walmart, "i-walmart", "Walmart") if store_walmart else "") +
                icon("https://www.youtube.com/@jaytechtakes", "i-youtube", "YouTube") +
                icon("https://www.tiktok.com/@jaytechtakes", "i-tiktok", "TikTok") +
                icon("https://www.instagram.com/jaytechtakes/", "i-instagram", "Instagram"))
