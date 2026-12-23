@@ -370,8 +370,7 @@ def links_page(store_walmart, newest=4):
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">{syms}</svg>
 <div class="wrap">
   <img class="av" src="/img/logo.png" alt="Jay Smarti logo">
-  <h1>Jay Smarti</h1>
-  <p class="bio">Tools &amp; gadgets I test in my garage shop. Honest takes.</p>
+  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Jay Smarti</h1>
   <div class="soc">{socials}</div>
   {"".join(buttons)}
   <small>As an Amazon Associate I earn from qualifying purchases. Some products were sent to me for review.</small>
