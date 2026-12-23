@@ -71,6 +71,11 @@ Here's how I built it.
 | `/list` | All scripts, with word counts |
 | `/delete Title` or `/delete 2` | Removes one |
 | `/clear` | Removes all |
+| Amazon link + the product's "About this item" text (one message) | **Writes the script for you** (Claude API, `claude-opus-5-5`, effort low, about 1-2 cents) and adds it, titled with the product name. Link alone is refused: the Worker never opens Amazon pages, it writes only from the pasted text, so it can't invent specs. Needs the Worker secret `ANTHROPIC_API_KEY` |
+
+**Without Telegram:** on jaysmarti.com/tele open **✍️ New script from an Amazon link**, paste the link + product text, enter the PIN, tap **Write script**. It calls `POST /tele/write`, saves the script with the others and selects it. The PIN is the Worker secret `WRITE_PIN` (Jay picks it; remembered per device); 10 wrong PINs lock the box for an hour so strangers can't spend the API credit.
+
+Writer notes: style rules live in `SCRIPT_PROMPT` in `worker.js` (copied from Jay's VacGenie / hearing-aid scripts: "Hi, I am Jay...", "The listing says...", "Say your real result here" placeholders, ends "check the link below"). It runs in `ctx.waitUntil` after Telegram gets its reply, with a 28 s timeout. Once the Amazon Creators API is approved (`clips_channel\amazon_product.py`, needs 10 sales in 30 days), a link alone could fetch the listing text.
 
 The bot answers only Jay's Telegram account (claimed 2026-12-17). It says nothing to anyone else.
 

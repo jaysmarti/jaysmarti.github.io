@@ -36,15 +36,17 @@ const HELP =
   "Send a script like this:\n\nRouter sled review\nFirst line is the title.\nEverything after it is the script.\n\n" +
   "Same title again = replaces that script.\n" +
   "+ more text = adds to the last script (for long ones Telegram splits).\n\n" +
+  "Amazon link + the product's \"About this item\" text in one message = I write the script for you.\n\n" +
   "/list - all scripts\n/delete Title - remove one\n/clear - remove all\n\nOpen: https://jaysmarti.com/tele";
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === "/tele/scripts") return scripts(env);
     if (url.pathname === "/tele/setup") return setup(env, url);
-    if (url.pathname === "/tele/hook" && req.method === "POST") return hook(req, env);
+    if (url.pathname === "/tele/hook" && req.method === "POST") return hook(req, env, ctx);
     if (url.pathname === "/tele/push" && req.method === "POST") return push(req, env);
+    if (url.pathname === "/tele/write" && req.method === "POST") return writeFromPage(req, env);
     if (url.pathname === "/tele/remote") return env.ASSETS.fetch(new Request(url.origin + "/tele-remote", req));
     if (url.pathname === "/tele/ws") {
       // Phone remote <-> tablet relay. One Durable Object per 6-digit room code.
@@ -115,7 +117,7 @@ async function setup(env, url) {
 <p style="font-size:32px"><b>/start ${code}</b></p><p>That makes your account the only one allowed to use it. The code works for 1 hour.</p>`);
 }
 
-async function hook(req, env) {
+async function hook(req, env, ctx) {
   if (req.headers.get("x-telegram-bot-api-secret-token") !== (await hookSecret(env))) return new Response("no", { status: 403 });
   const upd = await req.json().catch(() => ({}));
   const msg = upd.message;
@@ -166,6 +168,26 @@ async function hook(req, env) {
     }
   } else if (text.startsWith("/")) {
     await reply(HELP);
+  } else if (AMAZON_LINK.test(text)) {
+    // Amazon link + pasted product text -> Claude writes the script. Runs after Telegram gets its "ok".
+    const link = text.match(AMAZON_LINK)[0];
+    const details = text.replace(AMAZON_LINK, " ").replace(/[ \t]+/g, " ").trim();
+    if (details.length < 150) {
+      await reply("Got the link. I can't open Amazon pages, so paste the product name and the \"About this item\" text in the same message as the link, then send again.");
+    } else if (!env.ANTHROPIC_API_KEY) {
+      await reply("Script writing is not set up yet: the ANTHROPIC_API_KEY secret is missing in Cloudflare.");
+    } else {
+      await reply("✍️ Writing the script, about 20 seconds...");
+      ctx.waitUntil(writeScript(env, details, link).then(async (r) => {
+        if (r.error) return reply("❌ " + r.error);
+        const l = await load(env);
+        const i = l.findIndex((s) => s.title.toLowerCase() === r.title.toLowerCase());
+        const item = { title: r.title, text: r.script, updated: Date.now() };
+        if (i >= 0) l[i] = item; else l.push(item);
+        await save(env, l);
+        await reply(`✅ ${r.title} (${words(r.script)} words, about ${Math.max(1, Math.round(words(r.script) / 150))} min)\nReload https://jaysmarti.com/tele\n\n${r.script}`.slice(0, 4000));
+      }));
+    }
   } else {
     const nl = text.indexOf("\n");
     if (nl < 0) {
@@ -208,6 +230,95 @@ async function push(req, env) {
   if (i >= 0) list[i] = item; else list.push(item);
   await save(env, list);
   return Response.json({ ok: true, replaced: i >= 0, words: words(text), count: list.length });
+}
+
+// ---- Script writer: Amazon link + pasted listing text -> teleprompter script (Claude API) ----
+// Needs the Worker secret ANTHROPIC_API_KEY (Cloudflare dashboard). About 1-2 cents per script.
+const AMAZON_LINK = /https?:\/\/(?:www\.)?(?:amazon\.com|a\.co|amzn\.to|link\.amazon)\/\S+/i;
+const SCRIPT_PROMPT = `You write short teleprompter scripts for Jay, who films honest Amazon product review videos (unboxing, setup, a real test) for regular people.
+
+Write ONLY from the product text the user gives you. Never invent specs, features, results or contents of the box. If something is not in the text, leave it out.
+
+Style, copy it exactly:
+- Start: "Hi, I am Jay. This is the <short product name>." or "Today I am testing <short product name>."
+- Short plain sentences, one idea per line, blank line between beats. Spoken English, no jargon, no hype words, no emojis, no dashes.
+- Beats in order: what it is; what is inside the box (only if the text says); setup or how it works, in first person while doing it ("Now I plug it in..."); 2-4 key features in plain words; a test beat with a placeholder for Jay's real result, like "Say your real result here. Tell viewers what worked and anything you did not like."; listing claims Jay can't verify on camera must start with "The listing says"; verdict placeholder "My verdict. Say your real result here."; end with "If you need one, check the link below. Thanks for watching."
+- 150 to 260 words. Numbers written as words when spoken naturally.
+
+title: the short product name a viewer would recognise (brand + model + type), max 60 characters.`;
+
+async function writeScript(env, details, link) {
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 28000);
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      signal: ac.signal,
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": env.ANTHROPIC_API_KEY,
+        "anthropic-version": "2023-06-01",
+        "anthropic-beta": "server-side-fallback-2026-07-01",
+      },
+      body: JSON.stringify({
+        model: "claude-opus-5-5",
+        max_tokens: 4000,
+        output_config: {
+          effort: "low",
+          format: {
+            type: "json_schema",
+            schema: {
+              type: "object",
+              properties: { title: { type: "string" }, script: { type: "string" } },
+              required: ["title", "script"],
+              additionalProperties: false,
+            },
+          },
+        },
+        fallbacks: "default",
+        system: SCRIPT_PROMPT,
+        messages: [{ role: "user", content: `Product link: ${link}\n\nProduct text from the listing:\n${details.slice(0, 12000)}` }],
+      }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return { error: `Claude API ${r.status}: ${(j.error && j.error.message) || "error"}`.slice(0, 300) };
+    if (j.stop_reason === "refusal") return { error: "Claude declined this one. Try pasting less text." };
+    const block = (j.content || []).find((b) => b.type === "text");
+    const out = JSON.parse(block ? block.text : "{}");
+    const title = String(out.title || "").trim().slice(0, 80), script = String(out.script || "").trim();
+    if (!title || !script) return { error: "Got an empty script back. Send it again." };
+    return { title, script };
+  } catch (e) {
+    return { error: e.name === "AbortError" ? "Took too long. Send it again." : "Script failed: " + e.message };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// The "New script from Amazon" box on /tele. Body JSON {pin, text}. The PIN is the Worker secret WRITE_PIN;
+// after 10 wrong PINs in an hour the box locks, so nobody can guess it and spend Jay's API credit.
+async function writeFromPage(req, env) {
+  const bad = (msg, status) => Response.json({ ok: false, error: msg }, { status });
+  if (!env.ANTHROPIC_API_KEY || !env.WRITE_PIN) return bad("Not set up yet: add ANTHROPIC_API_KEY and WRITE_PIN in Cloudflare.", 503);
+  const fails = +((await env.TELE.get("pinfail")) || 0);
+  if (fails >= 10) return bad("Too many wrong PINs. Try again in an hour.", 429);
+  const body = await req.json().catch(() => ({}));
+  if (String(body.pin || "") !== env.WRITE_PIN) {
+    await env.TELE.put("pinfail", String(fails + 1), { expirationTtl: 3600 });
+    return bad("Wrong PIN.", 403);
+  }
+  const text = String(body.text || "").replace(/\r/g, "");
+  const m = text.match(AMAZON_LINK);
+  const details = text.replace(AMAZON_LINK, " ").replace(/[ \t]+/g, " ").trim();
+  if (details.length < 150) return bad("Paste the product name and the \"About this item\" text too, not just the link.", 400);
+  const r = await writeScript(env, details, m ? m[0] : "(none)");
+  if (r.error) return bad(r.error, 502);
+  const list = await load(env);
+  const i = list.findIndex((s) => s.title.toLowerCase() === r.title.toLowerCase());
+  const item = { title: r.title, text: r.script, updated: Date.now() };
+  if (i >= 0) list[i] = item; else list.push(item);
+  await save(env, list);
+  return Response.json({ ok: true, title: r.title, script: r.script, words: words(r.script) });
 }
 
 function words(t) {

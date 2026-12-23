@@ -47,6 +47,16 @@
   <h1>Teleprompter</h1>
   <p>Paste or type the script. It is saved on this device as you type. Blank line = pause between parts.</p>
   <div class="row"><label>Video <select id="pick"></select></label></div>
+  <details id="newbox" style="margin:8px 0 14px">
+    <summary style="cursor:pointer;font-size:20px">✍️ New script from an Amazon link</summary>
+    <p style="color:#aaa">Paste the Amazon link <b>and</b> the product name + "About this item" text (copy them from the Amazon app). The script is written only from what you paste.</p>
+    <textarea id="newtext" spellcheck="false" style="height:180px" placeholder="https://link.amazon/...&#10;Product name&#10;About this item: ..."></textarea>
+    <div class="row">
+      <label>PIN <input type="password" id="newpin" inputmode="numeric" style="width:110px;font-size:18px"></label>
+      <button class="go" id="newgo">Write script</button>
+      <span id="newstate" style="color:#aaa"></span>
+    </div>
+  </details>
   <textarea id="text" spellcheck="false" placeholder="Script goes here..."></textarea>
   <div class="row">
     <button class="go" id="start">▶ Start</button>
@@ -148,6 +158,38 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
     var out = [], left = urls.length;
     urls.forEach(function (u, i) { grab(u, function (t) { out[i] = t; if (--left === 0) cb(out); }); });
   }
+  // "New script from an Amazon link": the Worker (/tele/write) asks Claude, saves it with the other scripts,
+  // and we select it here. PIN is remembered on this device.
+  $('newpin').value = localStorage.getItem(K + 'pin') || '';
+  $('newgo').addEventListener('click', function () {
+    var st = $('newstate'), btn = $('newgo'), pin = $('newpin').value.trim(), txt = $('newtext').value.trim();
+    if (!pin || !txt) { st.textContent = 'Paste the text and enter the PIN.'; return; }
+    localStorage.setItem(K + 'pin', pin);
+    btn.disabled = true; st.style.color = '#aaa'; st.textContent = 'Writing… about 20 seconds';
+    var x = new XMLHttpRequest();
+    x.open('POST', '/tele/write', true);
+    x.setRequestHeader('content-type', 'application/json');
+    x.timeout = 45000;
+    function fail(m) { btn.disabled = false; st.style.color = '#ff8a80'; st.textContent = '❌ ' + m; }
+    x.onload = function () {
+      var r; try { r = JSON.parse(x.responseText); } catch (e) { return fail('HTTP ' + x.status); }
+      if (!r.ok) return fail(r.error || ('HTTP ' + x.status));
+      var i = -1;
+      scripts.forEach(function (s, n) { if (s.title.toLowerCase() === r.title.toLowerCase()) i = n; });
+      if (i < 0) {
+        scripts.push({ title: r.title, text: r.script }); i = scripts.length - 1;
+        var o = document.createElement('option'); o.value = i; o.textContent = r.title; pick.appendChild(o);
+      } else scripts[i].text = r.script;
+      localStorage.removeItem(K + 'text:' + r.title);
+      pick.value = i; show(i);
+      btn.disabled = false; st.style.color = '#8f8'; st.textContent = '✅ ' + r.title + ' (' + r.words + ' words) is loaded below';
+      $('newtext').value = ''; $('newbox').open = false;
+    };
+    x.onerror = function () { fail('No connection'); };
+    x.ontimeout = function () { fail('Took too long, try again'); };
+    x.send(JSON.stringify({ pin: pin, text: txt }));
+  });
+
   // Scripts sent to the Telegram bot, then scripts Claude put in the repo's tele.txt. Same title: the bot's wins.
   $('loadinfo').textContent = 'Loading scripts…'; $('loadinfo').style.color = '#aaa';
   // Which browser really opened the page (an app's built-in browser can be very old)
