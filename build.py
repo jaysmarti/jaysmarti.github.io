@@ -324,8 +324,9 @@ def links_page(store_walmart, newest=4):
     icon = lambda href, sym, name: (f'<a href="{href}" target="_blank" rel="noopener" aria-label="{name}" '
                                     f'data-goatcounter-click="Links: {name}"><svg viewBox="0 0 24 24"><use href="#{sym}"/></svg></a>')
     tpl_main = (ROOT / "index.template.html").read_text(encoding="utf-8")
-    syms = "\n".join(re.findall(r'<symbol id="i-(?:youtube|tiktok|instagram)".*?</symbol>', tpl_main, re.S))
-    socials = (icon("https://www.youtube.com/@jaytechtakes", "i-youtube", "YouTube") +
+    syms = "\n".join(re.findall(r'<symbol id="i-(?:youtube|tiktok|instagram|amazon)".*?</symbol>', tpl_main, re.S))
+    socials = (icon("https://www.amazon.com/shop/jaysmarti?tag=jaysmartibio-20", "i-amazon", "Amazon") +
+               icon("https://www.youtube.com/@jaytechtakes", "i-youtube", "YouTube") +
                icon("https://www.tiktok.com/@jaytechtakes", "i-tiktok", "TikTok") +
                icon("https://www.instagram.com/jaytechtakes/", "i-instagram", "Instagram"))
     page = f"""<!doctype html>
