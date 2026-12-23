@@ -313,14 +313,14 @@ def links_page(store_walmart, newest=4):
                 f'{img}<span>{label}</span><span class="ph"></span></a>')
     new = [p for p in sorted(products, key=lambda p: p["date"], reverse=True)
            if "hearing" not in p["name"].lower()][:newest]  # bio link is used on TikTok: no hearing aids there
-    buttons = ['<p class="h">🆕 Newest videos</p>']
-    buttons += [btn(p["link"], e(p["name"]), p["name"], f'https://i.ytimg.com/vi/{p["video"]}/mqdefault.jpg') for p in new]
-    buttons.append('<p class="h">🔧 Everything I tested</p>')
+    buttons = ['<p class="h">🔧 Everything I tested</p>']
     buttons.append(btn("/", f"All {len(products)} products, with videos", "full site", "/img/logo-180.png", ext=False, cls=" main"))
     buttons.append(btn("https://www.amazon.com/shop/jaysmarti?tag=jaysmartibio-20", "My Amazon Storefront", "Amazon storefront"))
     if store_walmart:
         buttons.append(btn(store_walmart, "My Walmart picks", "Walmart"))
     buttons.append(btn("https://www.instagram.com/jaysmarti/", "🪵 My woodworking", "woodworking IG"))
+    buttons.append('<p class="h">🆕 Newest videos</p>')
+    buttons += [btn(p["link"], e(p["name"]), p["name"], f'https://i.ytimg.com/vi/{p["video"]}/mqdefault.jpg') for p in new]
     icon = lambda href, sym, name: (f'<a href="{href}" target="_blank" rel="noopener" aria-label="{name}" '
                                     f'data-goatcounter-click="Links: {name}"><svg viewBox="0 0 24 24"><use href="#{sym}"/></svg></a>')
     tpl_main = (ROOT / "index.template.html").read_text(encoding="utf-8")
