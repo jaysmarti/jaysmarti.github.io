@@ -47,11 +47,11 @@
   <h1>Teleprompter</h1>
   <p>Paste or type the script. It is saved on this device as you type. Blank line = pause between parts.</p>
   <div class="row"><label>Video <select id="pick"></select></label>
-    <button id="sdel" title="Remove this script from the site">🗑 Delete</button>
+    <button id="snew" title="Write a new script from an Amazon link">＋ New</button>
+    <button id="sdel"title="Remove this script from the site">🗑 Delete</button>
     <span id="sstate" style="color:#aaa"></span>
   </div>
-  <details id="newbox" style="margin:8px 0 14px">
-    <summary style="cursor:pointer;font-size:20px">✍️ New script from an Amazon link</summary>
+  <div id="newbox" style="margin:8px 0 14px;display:none">
     <p style="color:#aaa">Paste the Amazon link <b>and</b> the product name + "About this item" text (copy them from the Amazon app). The script is written only from what you paste.</p>
     <textarea id="newtext" spellcheck="false" style="height:180px" placeholder="https://link.amazon/...&#10;Product name&#10;About this item: ..."></textarea>
     <div class="row">
@@ -59,7 +59,7 @@
       <button class="go" id="newgo">Write script</button>
       <span id="newstate" style="color:#aaa"></span>
     </div>
-  </details>
+  </div>
   <textarea id="text" spellcheck="false" placeholder="Script goes here..."></textarea>
   <div class="row">
     <button class="go" id="start">▶ Start</button>
@@ -187,6 +187,12 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
     pick.value = sel; show(sel);
   }
   function sstate(t, color) { $('sstate').style.color = color || '#aaa'; $('sstate').textContent = t; }
+  // ＋ New opens / closes the Amazon-link box
+  $('snew').addEventListener('click', function () {
+    var b = $('newbox'), open = b.style.display === 'none';
+    b.style.display = open ? 'block' : 'none';
+    if (open) $('newtext').focus();
+  });
   $('sdel').addEventListener('click', function () {
     if (!cur || !window.confirm('Delete "' + cur.title + '"?')) return;
     var pin = getPin(); if (!pin) return;
@@ -226,7 +232,7 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
       localStorage.removeItem(K + 'text:' + r.title);
       pick.value = i; show(i);
       btn.disabled = false; st.style.color = '#8f8'; st.textContent = '✅ ' + r.title + ' (' + r.words + ' words) is loaded below';
-      $('newtext').value = ''; $('newbox').open = false;
+      $('newtext').value = ''; $('newbox').style.display = 'none';
     };
     x.onerror = function () { fail('No connection'); };
     x.ontimeout = function () { fail('Took too long, try again'); };
@@ -256,7 +262,7 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
       pick.value = sel; show(sel);
       var real = scripts.filter(function (s) { return s.text && s.title !== 'No scripts yet'; }).length;
       $('loadinfo').textContent = loadErr.length ? '⚠ Could not load scripts: ' + loadErr.join(', ')
-        : real ? '✅ ' + real + ' script' + (real > 1 ? 's' : '') + ' loaded' : 'No scripts saved yet: use ✍️ New script from an Amazon link';
+        : real ? '✅ ' + real + ' script' + (real > 1 ? 's' : '') + ' loaded' : 'No scripts saved yet: tap ＋ New';
       $('loadinfo').style.color = loadErr.length ? '#ff8a80' : '#8c8';
     });
   pick.addEventListener('change', function () { show(+pick.value); });
