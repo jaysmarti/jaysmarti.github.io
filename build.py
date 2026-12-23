@@ -300,3 +300,95 @@ out = tpl.replace("{{COUNT}}", str(len(counted))).replace("{{CHIPS}}", chips).re
 assert "{{" not in out
 (ROOT / "index.html").write_text(out, encoding="utf-8")
 print("index.html:", len(products), "products")
+
+
+def links_page(store_walmart):
+    """jaysmarti.com/links: link-in-bio page. Newest product first, one tap to Amazon.
+    Bios use /links?src=yt (tt, ig, fb, gist...) so GoatCounter shows which app sent the visit and the tap."""
+    rows = []
+    for p in sorted(products, key=lambda p: p["date"], reverse=True):
+        v = p["video"]
+        rows.append(
+            f'<a class="row" href="{e(p["link"])}" target="_blank" rel="sponsored noopener" '
+            f'data-n="{e((p["name"] + " " + p.get("video_title", "")).lower())}" '
+            f'data-goatcounter-click="Links: {e(p["name"])}">'
+            f'<img src="https://i.ytimg.com/vi/{v}/mqdefault.jpg" alt="" loading="lazy" width="64" height="64">'
+            f'<span class="t">{e(p["name"])}</span><span class="go">Amazon ›</span></a>')
+    tpl = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jay Smarti - links</title>
+<meta name="description" content="Every tool and gadget Jay tested on video, one tap to Amazon.">
+<link rel="icon" type="image/png" sizes="48x48" href="/img/logo-48.png">
+<link rel="apple-touch-icon" href="/img/logo-180.png">
+<style>
+  :root { --bg:#e9e0d4; --card:#f4ede4; --hover:#fbf6f0; --text:#2b241e; --muted:#6f6357; --ring:#d8ccbd; --buy:#ffa41c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1f1a16; --card:#2c2520; --hover:#362e28; --text:#f1e9e0; --muted:#b3a597; --ring:#3d342d; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
+  header { display:flex; align-items:center; gap:14px; padding:18px 20px 8px; flex-wrap:wrap; }
+  header img { width:56px; height:56px; border-radius:50%; }
+  header h1 { margin:0; font-size:1.35rem; } header p { margin:2px 0 0; color:var(--muted); font-size:.95rem; }
+  .top { display:flex; gap:10px; padding:8px 20px; flex-wrap:wrap; }
+  #q { flex:1 1 260px; font-size:1.05rem; padding:12px 14px; border-radius:12px; border:1px solid var(--ring); background:var(--card); color:var(--text); }
+  .pill { display:inline-flex; align-items:center; padding:12px 16px; border-radius:12px; background:var(--buy); color:#1b1b1b; font-weight:700; text-decoration:none; }
+  .pill.alt { background:var(--card); color:var(--text); border:1px solid var(--ring); }
+  main { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:10px; padding:10px 20px 20px; }
+  .row { display:flex; align-items:center; gap:12px; min-height:76px; padding:6px 14px 6px 6px; border-radius:14px; background:var(--card);
+         border:1px solid var(--ring); color:var(--text); text-decoration:none; }
+  .row:hover, .row:focus { background:var(--hover); }
+  .row img { width:64px; height:64px; object-fit:cover; border-radius:10px; flex:none; }
+  .row .t { flex:1; font-weight:600; line-height:1.25; }
+  .row .go { flex:none; font-weight:700; color:#1b1b1b; background:var(--buy); padding:8px 10px; border-radius:10px; font-size:.9rem; }
+  #none { display:none; padding:0 20px; color:var(--muted); }
+  footer { display:flex; flex-wrap:wrap; gap:10px; padding:10px 20px 24px; }
+  footer small { flex-basis:100%; color:var(--muted); margin-top:6px; }
+  @media (max-width:480px) { main { grid-template-columns:1fr; padding:8px 12px 16px; } header, .top, footer { padding-left:12px; padding-right:12px; } }
+</style>
+</head>
+<body>
+<header><img src="/img/logo-180.png" alt="Jay Smarti logo">
+  <div><h1>Jay Smarti</h1><p>Tools and gadgets I tested on video. Tap one to see it on Amazon.</p></div></header>
+<div class="top">
+  <input id="q" type="search" placeholder="Search {{N}} products (jack, router, light...)" aria-label="Search products">
+  <a class="pill" href="https://www.amazon.com/shop/jaysmarti?tag=jaysmartibio-20" target="_blank" rel="noopener" data-goatcounter-click="Links: Amazon storefront">All on Amazon</a>
+</div>
+<main id="list">
+{{ROWS}}
+</main>
+<p id="none">Nothing found. Try another word, or open <a href="/">the full page</a>.</p>
+<footer>
+  <a class="pill alt" href="/" data-goatcounter-click="Links: full site">Full page with videos</a>
+  <a class="pill alt" href="https://www.youtube.com/@jaytechtakes" target="_blank" rel="noopener" data-goatcounter-click="Links: YouTube">YouTube</a>
+  <a class="pill alt" href="https://www.tiktok.com/@jaytechtakes" target="_blank" rel="noopener" data-goatcounter-click="Links: TikTok">TikTok</a>
+  <a class="pill alt" href="https://www.instagram.com/jaytechtakes/" target="_blank" rel="noopener" data-goatcounter-click="Links: Instagram">Instagram</a>
+  <a class="pill alt" href="https://www.instagram.com/jaysmarti/" target="_blank" rel="noopener" data-goatcounter-click="Links: woodworking IG">My woodworking</a>
+  {{WALMART}}
+  <small>As an Amazon Associate I earn from qualifying purchases. Some products were sent to me for review.</small>
+</footer>
+<script>
+  const src = (new URLSearchParams(location.search).get("src") || "direct").replace(/[^\\w-]/g, "").slice(0, 20);
+  window.goatcounter = { path: "/links-" + src };
+  document.querySelectorAll("[data-goatcounter-click]").forEach(a => a.dataset.goatcounterTitle = "from " + src);
+  const q = document.getElementById("q"), rows = [...document.querySelectorAll(".row")], none = document.getElementById("none");
+  q.addEventListener("input", () => {
+    const w = q.value.trim().toLowerCase().split(/\\s+/).filter(Boolean); let n = 0;
+    rows.forEach(r => { const ok = w.every(x => r.dataset.n.includes(x)); r.style.display = ok ? "" : "none"; n += ok; });
+    none.style.display = n ? "none" : "block";
+  });
+</script>
+<script data-goatcounter="https://jaysmarti.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
+"""
+    wm = (f'<a class="pill alt" href="{e(store_walmart)}" target="_blank" rel="sponsored noopener" '
+          f'data-goatcounter-click="Links: Walmart">Walmart picks</a>') if store_walmart else ""
+    page = tpl.replace("{{ROWS}}", "\n".join(rows)).replace("{{N}}", str(len(rows))).replace("{{WALMART}}", wm)
+    (ROOT / "links").mkdir(exist_ok=True)
+    (ROOT / "links" / "index.html").write_text(page, encoding="utf-8")
+    print("links/index.html:", len(rows), "products")
+
+
+links_page(wm_store)
