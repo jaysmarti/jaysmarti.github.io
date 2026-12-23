@@ -302,93 +302,86 @@ assert "{{" not in out
 print("index.html:", len(products), "products")
 
 
-def links_page(store_walmart):
-    """jaysmarti.com/links: link-in-bio page. Newest product first, one tap to Amazon.
+def links_page(store_walmart, newest=4):
+    """jaysmarti.com/links: Linktree-style link-in-bio page (one centered column of big buttons).
+    Top buttons = the newest products (one tap to Amazon), then the main links and social icons.
     Bios use /links?src=yt (tt, ig, fb, gist...) so GoatCounter shows which app sent the visit and the tap."""
-    rows = []
-    for p in sorted(products, key=lambda p: p["date"], reverse=True):
-        v = p["video"]
-        rows.append(
-            f'<a class="row" href="{e(p["link"])}" target="_blank" rel="sponsored noopener" '
-            f'data-n="{e((p["name"] + " " + p.get("video_title", "")).lower())}" '
-            f'data-goatcounter-click="Links: {e(p["name"])}">'
-            f'<img src="https://i.ytimg.com/vi/{v}/mqdefault.jpg" alt="" loading="lazy" width="64" height="64">'
-            f'<span class="t">{e(p["name"])}</span><span class="go">Amazon ›</span></a>')
-    tpl = """<!doctype html>
+    def btn(href, label, track, thumb="", ext=True, cls=""):
+        img = f'<img src="{thumb}" alt="" width="44" height="44">' if thumb else '<span class="ph"></span>'
+        tgt = ' target="_blank" rel="sponsored noopener"' if ext else ""
+        return (f'<a class="b{cls}" href="{e(href)}"{tgt} data-goatcounter-click="Links: {e(track)}">'
+                f'{img}<span>{label}</span><span class="ph"></span></a>')
+    new = [p for p in sorted(products, key=lambda p: p["date"], reverse=True)
+           if "hearing" not in p["name"].lower()][:newest]  # bio link is used on TikTok: no hearing aids there
+    buttons = ['<p class="h">🆕 Newest videos</p>']
+    buttons += [btn(p["link"], e(p["name"]), p["name"], f'https://i.ytimg.com/vi/{p["video"]}/mqdefault.jpg') for p in new]
+    buttons.append('<p class="h">🔧 Everything I tested</p>')
+    buttons.append(btn("/", f"All {len(products)} products, with videos", "full site", "/img/logo-180.png", ext=False, cls=" main"))
+    buttons.append(btn("https://www.amazon.com/shop/jaysmarti?tag=jaysmartibio-20", "My Amazon Storefront", "Amazon storefront"))
+    if store_walmart:
+        buttons.append(btn(store_walmart, "My Walmart picks", "Walmart"))
+    buttons.append(btn("https://www.instagram.com/jaysmarti/", "🪵 My woodworking", "woodworking IG"))
+    icon = lambda href, sym, name: (f'<a href="{href}" target="_blank" rel="noopener" aria-label="{name}" '
+                                    f'data-goatcounter-click="Links: {name}"><svg viewBox="0 0 24 24"><use href="#{sym}"/></svg></a>')
+    tpl_main = (ROOT / "index.template.html").read_text(encoding="utf-8")
+    syms = "\n".join(re.findall(r'<symbol id="i-(?:youtube|tiktok|instagram)".*?</symbol>', tpl_main, re.S))
+    socials = (icon("https://www.youtube.com/@jaytechtakes", "i-youtube", "YouTube") +
+               icon("https://www.tiktok.com/@jaytechtakes", "i-tiktok", "TikTok") +
+               icon("https://www.instagram.com/jaytechtakes/", "i-instagram", "Instagram"))
+    page = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jay Smarti - links</title>
-<meta name="description" content="Every tool and gadget Jay tested on video, one tap to Amazon.">
+<title>Jay Smarti | links</title>
+<meta name="description" content="Tools and gadgets Jay tested on video, one tap to Amazon.">
+<meta property="og:image" content="https://jaysmarti.com/img/share.jpg">
 <link rel="icon" type="image/png" sizes="48x48" href="/img/logo-48.png">
 <link rel="apple-touch-icon" href="/img/logo-180.png">
 <style>
-  :root { --bg:#e9e0d4; --card:#f4ede4; --hover:#fbf6f0; --text:#2b241e; --muted:#6f6357; --ring:#d8ccbd; --buy:#ffa41c; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#1f1a16; --card:#2c2520; --hover:#362e28; --text:#f1e9e0; --muted:#b3a597; --ring:#3d342d; } }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
-  header { display:flex; align-items:center; gap:14px; padding:18px 20px 8px; flex-wrap:wrap; }
-  header img { width:56px; height:56px; border-radius:50%; }
-  header h1 { margin:0; font-size:1.35rem; } header p { margin:2px 0 0; color:var(--muted); font-size:.95rem; }
-  .top { display:flex; gap:10px; padding:8px 20px; flex-wrap:wrap; }
-  #q { flex:1 1 260px; font-size:1.05rem; padding:12px 14px; border-radius:12px; border:1px solid var(--ring); background:var(--card); color:var(--text); }
-  .pill { display:inline-flex; align-items:center; padding:12px 16px; border-radius:12px; background:var(--buy); color:#1b1b1b; font-weight:700; text-decoration:none; }
-  .pill.alt { background:var(--card); color:var(--text); border:1px solid var(--ring); }
-  main { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:10px; padding:10px 20px 20px; }
-  .row { display:flex; align-items:center; gap:12px; min-height:76px; padding:6px 14px 6px 6px; border-radius:14px; background:var(--card);
-         border:1px solid var(--ring); color:var(--text); text-decoration:none; }
-  .row:hover, .row:focus { background:var(--hover); }
-  .row img { width:64px; height:64px; object-fit:cover; border-radius:10px; flex:none; }
-  .row .t { flex:1; font-weight:600; line-height:1.25; }
-  .row .go { flex:none; font-weight:700; color:#1b1b1b; background:var(--buy); padding:8px 10px; border-radius:10px; font-size:.9rem; }
-  #none { display:none; padding:0 20px; color:var(--muted); }
-  footer { display:flex; flex-wrap:wrap; gap:10px; padding:10px 20px 24px; }
-  footer small { flex-basis:100%; color:var(--muted); margin-top:6px; }
-  @media (max-width:480px) { main { grid-template-columns:1fr; padding:8px 12px 16px; } header, .top, footer { padding-left:12px; padding-right:12px; } }
+  * {{ box-sizing: border-box; }}
+  body {{ margin: 0; min-height: 100vh; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+         background: linear-gradient(160deg, #3a2a1e 0%, #6b4428 45%, #8b2f3a 100%) fixed; }}
+  .wrap {{ max-width: 600px; margin: 0 auto; padding: 36px 18px 28px; text-align: center; }}
+  .av {{ width: 104px; height: 104px; border-radius: 50%; border: 3px solid rgba(255,255,255,.85); box-shadow: 0 4px 18px rgba(0,0,0,.35); }}
+  h1 {{ margin: 12px 0 4px; font-size: 1.4rem; }}
+  .bio {{ margin: 0 0 14px; opacity: .9; }}
+  .soc {{ display: flex; justify-content: center; gap: 18px; margin-bottom: 18px; }}
+  .soc svg {{ width: 28px; height: 28px; fill: #fff; }}
+  .soc a:hover svg {{ opacity: .8; }}
+  .h {{ margin: 18px 0 8px; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; opacity: .85; font-weight: 700; }}
+  .b {{ display: flex; align-items: center; gap: 10px; min-height: 60px; margin: 0 0 12px; padding: 8px; border-radius: 16px;
+        background: #fff; color: #2b241e; text-decoration: none; font-weight: 650; line-height: 1.25;
+        box-shadow: 0 3px 10px rgba(0,0,0,.25); transition: transform .12s; }}
+  .b:hover, .b:focus {{ transform: scale(1.02); }}
+  .b img, .b .ph {{ width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex: none; }}
+  .b span:not(.ph) {{ flex: 1; }}
+  .b.main {{ background: #ffa41c; color: #1b1b1b; }}
+  small {{ display: block; margin-top: 22px; opacity: .75; font-size: .78rem; }}
 </style>
 </head>
 <body>
-<header><img src="/img/logo-180.png" alt="Jay Smarti logo">
-  <div><h1>Jay Smarti</h1><p>Tools and gadgets I tested on video. Tap one to see it on Amazon.</p></div></header>
-<div class="top">
-  <input id="q" type="search" placeholder="Search {{N}} products (jack, router, light...)" aria-label="Search products">
-  <a class="pill" href="https://www.amazon.com/shop/jaysmarti?tag=jaysmartibio-20" target="_blank" rel="noopener" data-goatcounter-click="Links: Amazon storefront">All on Amazon</a>
-</div>
-<main id="list">
-{{ROWS}}
-</main>
-<p id="none">Nothing found. Try another word, or open <a href="/">the full page</a>.</p>
-<footer>
-  <a class="pill alt" href="/" data-goatcounter-click="Links: full site">Full page with videos</a>
-  <a class="pill alt" href="https://www.youtube.com/@jaytechtakes" target="_blank" rel="noopener" data-goatcounter-click="Links: YouTube">YouTube</a>
-  <a class="pill alt" href="https://www.tiktok.com/@jaytechtakes" target="_blank" rel="noopener" data-goatcounter-click="Links: TikTok">TikTok</a>
-  <a class="pill alt" href="https://www.instagram.com/jaytechtakes/" target="_blank" rel="noopener" data-goatcounter-click="Links: Instagram">Instagram</a>
-  <a class="pill alt" href="https://www.instagram.com/jaysmarti/" target="_blank" rel="noopener" data-goatcounter-click="Links: woodworking IG">My woodworking</a>
-  {{WALMART}}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">{syms}</svg>
+<div class="wrap">
+  <img class="av" src="/img/logo.png" alt="Jay Smarti logo">
+  <h1>Jay Smarti</h1>
+  <p class="bio">Tools &amp; gadgets I test in my garage shop. Honest takes.</p>
+  <div class="soc">{socials}</div>
+  {"".join(buttons)}
   <small>As an Amazon Associate I earn from qualifying purchases. Some products were sent to me for review.</small>
-</footer>
+</div>
 <script>
   const src = (new URLSearchParams(location.search).get("src") || "direct").replace(/[^\\w-]/g, "").slice(0, 20);
-  window.goatcounter = { path: "/links-" + src };
+  window.goatcounter = {{ path: "/links-" + src }};
   document.querySelectorAll("[data-goatcounter-click]").forEach(a => a.dataset.goatcounterTitle = "from " + src);
-  const q = document.getElementById("q"), rows = [...document.querySelectorAll(".row")], none = document.getElementById("none");
-  q.addEventListener("input", () => {
-    const w = q.value.trim().toLowerCase().split(/\\s+/).filter(Boolean); let n = 0;
-    rows.forEach(r => { const ok = w.every(x => r.dataset.n.includes(x)); r.style.display = ok ? "" : "none"; n += ok; });
-    none.style.display = n ? "none" : "block";
-  });
 </script>
 <script data-goatcounter="https://jaysmarti.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
 """
-    wm = (f'<a class="pill alt" href="{e(store_walmart)}" target="_blank" rel="sponsored noopener" '
-          f'data-goatcounter-click="Links: Walmart">Walmart picks</a>') if store_walmart else ""
-    page = tpl.replace("{{ROWS}}", "\n".join(rows)).replace("{{N}}", str(len(rows))).replace("{{WALMART}}", wm)
     (ROOT / "links").mkdir(exist_ok=True)
     (ROOT / "links" / "index.html").write_text(page, encoding="utf-8")
-    print("links/index.html:", len(rows), "products")
+    print("links/index.html:", len(new), "newest +", len(buttons) - len(new) - 2, "links")
 
 
 links_page(wm_store)
