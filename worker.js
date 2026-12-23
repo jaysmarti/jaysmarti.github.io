@@ -47,6 +47,7 @@ export default {
     if (url.pathname === "/tele/hook" && req.method === "POST") return hook(req, env, ctx);
     if (url.pathname === "/tele/push" && req.method === "POST") return push(req, env);
     if (url.pathname === "/tele/write" && req.method === "POST") return writeFromPage(req, env);
+    if (url.pathname === "/tele/save" && req.method === "POST") return saveFromPage(req, env);
     if (url.pathname === "/tele/remote") return env.ASSETS.fetch(new Request(url.origin + "/tele-remote", req));
     if (url.pathname === "/tele/ws") {
       // Phone remote <-> tablet relay. One Durable Object per 6-digit room code.
@@ -297,16 +298,50 @@ async function writeScript(env, details, link) {
 
 // The "New script from Amazon" box on /tele. Body JSON {pin, text}. The PIN is the Worker secret WRITE_PIN;
 // after 10 wrong PINs in an hour the box locks, so nobody can guess it and spend Jay's API credit.
-async function writeFromPage(req, env) {
-  const bad = (msg, status) => Response.json({ ok: false, error: msg }, { status });
-  if (!env.ANTHROPIC_API_KEY || !env.WRITE_PIN) return bad("Not set up yet: add ANTHROPIC_API_KEY and WRITE_PIN in Cloudflare.", 503);
+const bad = (msg, status) => Response.json({ ok: false, error: msg }, { status });
+
+// Shared PIN check for the page's buttons. Returns an error Response, or null when the PIN is right.
+async function pinError(env, pin) {
+  if (!env.WRITE_PIN) return bad("Not set up yet: add WRITE_PIN in Cloudflare.", 503);
   const fails = +((await env.TELE.get("pinfail")) || 0);
   if (fails >= 10) return bad("Too many wrong PINs. Try again in an hour.", 429);
-  const body = await req.json().catch(() => ({}));
-  if (String(body.pin || "") !== env.WRITE_PIN) {
+  if (String(pin || "") !== env.WRITE_PIN) {
     await env.TELE.put("pinfail", String(fails + 1), { expirationTtl: 3600 });
     return bad("Wrong PIN.", 403);
   }
+  return null;
+}
+
+// Page buttons "Save to site" / "Delete". Body JSON {pin, title, text} saves (same title = replace),
+// {pin, delete: title} removes, {pin, rename: old, title} renames.
+async function saveFromPage(req, env) {
+  const body = await req.json().catch(() => ({}));
+  const err = await pinError(env, body.pin);
+  if (err) return err;
+  let list = await load(env);
+  const find = (t) => list.findIndex((s) => s.title.toLowerCase() === String(t || "").trim().toLowerCase());
+  if (body.delete) {
+    const i = find(body.delete);
+    if (i < 0) return bad("That script is not saved on the site.", 404);
+    list.splice(i, 1);
+    await save(env, list);
+    return Response.json({ ok: true, deleted: true, count: list.length });
+  }
+  const title = String(body.title || "").trim().slice(0, 80), text = String(body.text || "").replace(/\r/g, "").trim();
+  if (!title || !text) return bad("Need a title and some text.", 400);
+  if (body.rename) { const o = find(body.rename); if (o >= 0) list.splice(o, 1); }
+  const i = find(title);
+  const item = { title, text, updated: Date.now() };
+  if (i >= 0) list[i] = item; else list.push(item);
+  await save(env, list);
+  return Response.json({ ok: true, replaced: i >= 0, words: words(text), count: list.length });
+}
+
+async function writeFromPage(req, env) {
+  if (!env.ANTHROPIC_API_KEY) return bad("Not set up yet: add ANTHROPIC_API_KEY in Cloudflare.", 503);
+  const body = await req.json().catch(() => ({}));
+  const err = await pinError(env, body.pin);
+  if (err) return err;
   const text = String(body.text || "").replace(/\r/g, "");
   const m = text.match(AMAZON_LINK);
   const details = text.replace(AMAZON_LINK, " ").replace(/[ \t]+/g, " ").trim();

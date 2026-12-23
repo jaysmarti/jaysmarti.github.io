@@ -73,6 +73,10 @@ Here's how I built it.
 | `/clear` | Removes all |
 | Amazon link + the product's "About this item" text (one message) | **Writes the script for you** (Claude API, `claude-opus-5-5`, effort low, about 1-2 cents) and adds it, titled with the product name. Link alone is refused: the Worker never opens Amazon pages, it writes only from the pasted text, so it can't invent specs. Needs the Worker secret `ANTHROPIC_API_KEY` |
 
+**Page buttons (Jay doesn't use Telegram, 2026-12-23):** next to the Video menu, **＋ New** (empty script, asks a title), **💾 Save to site** (`POST /tele/save` {pin,title,text}; same title replaces; then every device gets it), **🗑 Delete** (`{pin, delete}`). Same `WRITE_PIN`, asked once per device. Edits typed on a device stay on that device until Save to site.
+
+**PC one-click:** the Chrome extension `clips_channel\page_saver_ext` → **🎬 Make teleprompter script** on an Amazon product page Jay has open (reads title, "About this item", description; posts to `/tele/write`).
+
 **Without Telegram:** on jaysmarti.com/tele open **✍️ New script from an Amazon link**, paste the link + product text, enter the PIN, tap **Write script**. It calls `POST /tele/write`, saves the script with the others and selects it. The PIN is the Worker secret `WRITE_PIN` (Jay picks it; remembered per device); 10 wrong PINs lock the box for an hour so strangers can't spend the API credit.
 
 Writer notes: style rules live in `SCRIPT_PROMPT` in `worker.js` (copied from Jay's VacGenie / hearing-aid scripts: "Hi, I am Jay...", "The listing says...", "Say your real result here" placeholders, ends "check the link below"). It runs in `ctx.waitUntil` after Telegram gets its reply, with a 28 s timeout. Once the Amazon Creators API is approved (`clips_channel\amazon_product.py`, needs 10 sales in 30 days), a link alone could fetch the listing text.
