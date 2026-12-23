@@ -315,7 +315,7 @@ def links_page(store_walmart, newest=4):
            if "hearing" not in p["name"].lower()][:newest]  # bio link is used on TikTok: no hearing aids there
     buttons = [btn("/?cat=Handmade", "🪵 Handmade by me", "handmade", ext=False)]
     buttons.append(btn("/", "Product review videos", "full site", "/img/logo-180.png", ext=False, cls=" main"))
-    buttons.append(btn("https://www.amazon.com/shop/jaysmarti?tag=jaysmartibio-20", "My Amazon Storefront", "Amazon storefront"))
+    buttons.append(btn("https://www.amazon.com/shop/jaysmarti?tag=jaysmartibio-20", "🛒 My Amazon Storefront", "Amazon storefront"))
     # Most-watched products (YouTube views, long video + Shorts) from top.json, written by
     # clips_channel\yt_stats.py --top-products. Falls back to the newest if that file is missing.
     top_file = ROOT / "top.json"
