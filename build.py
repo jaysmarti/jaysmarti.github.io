@@ -319,8 +319,15 @@ def links_page(store_walmart, newest=4):
     if store_walmart:
         buttons.append(btn(store_walmart, "My Walmart picks", "Walmart"))
     buttons.append(btn("https://www.instagram.com/jaysmarti/", "🪵 My woodworking", "woodworking IG"))
-    buttons.append('<p class="h">🆕 Newest videos</p>')
-    buttons += [btn(p["link"], e(p["name"]), p["name"], f'https://i.ytimg.com/vi/{p["video"]}/mqdefault.jpg') for p in new]
+    # Most-watched products (YouTube views, long video + Shorts) from top.json, written by
+    # clips_channel\yt_stats.py --top-products. Falls back to the newest if that file is missing.
+    top_file = ROOT / "top.json"
+    by_vid = {p["video"]: p for p in products if p.get("video")}
+    top = [by_vid[t["video"]] for t in (json.loads(top_file.read_text(encoding="utf-8"))["top"]
+                                        if top_file.exists() else []) if t["video"] in by_vid]
+    buttons.append('<p class="h">🔥 Most watched</p>' if top else '<p class="h">🆕 Newest videos</p>')
+    buttons += [btn(p["link"], e(p["name"]), p["name"], f'https://i.ytimg.com/vi/{p["video"]}/mqdefault.jpg')
+                for p in (top or new)]
     icon = lambda href, sym, name: (f'<a href="{href}" target="_blank" rel="noopener" aria-label="{name}" '
                                     f'data-goatcounter-click="Links: {name}"><svg viewBox="0 0 24 24"><use href="#{sym}"/></svg></a>')
     tpl_main = (ROOT / "index.template.html").read_text(encoding="utf-8")
