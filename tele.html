@@ -47,8 +47,6 @@
   <h1>Teleprompter</h1>
   <p>Paste or type the script. It is saved on this device as you type. Blank line = pause between parts.</p>
   <div class="row"><label>Video <select id="pick"></select></label>
-    <button id="snew" title="Start a new empty script">＋ New</button>
-    <button id="ssave" title="Save this script on the site, so every device gets it">💾 Save to site</button>
     <button id="sdel" title="Remove this script from the site">🗑 Delete</button>
     <span id="sstate" style="color:#aaa"></span>
   </div>
@@ -189,29 +187,6 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
     pick.value = sel; show(sel);
   }
   function sstate(t, color) { $('sstate').style.color = color || '#aaa'; $('sstate').textContent = t; }
-  $('snew').addEventListener('click', function () {
-    var t = (window.prompt('Title for the new script (the video name)') || '').trim();
-    if (!t) return;
-    var i = -1;
-    scripts.forEach(function (s, n) { if (s.title.toLowerCase() === t.toLowerCase()) i = n; });
-    if (i < 0) { scripts.push({ title: t, text: '' }); i = scripts.length - 1; }
-    rebuildPick(i); ta.focus();
-    sstate('Type or paste the script, then 💾 Save to site');
-  });
-  $('ssave').addEventListener('click', function () {
-    if (!cur || !ta.value.trim()) return sstate('Nothing to save', '#ff8a80');
-    var pin = getPin(); if (!pin) return;
-    var title = cur.title === 'Script' ? (window.prompt('Title for this script') || '').trim() : cur.title;
-    if (!title) return;
-    sstate('Saving…');
-    post('/tele/save', { pin: pin, title: title, text: ta.value }, function (r) {
-      if (!r.ok) return sstate('❌ ' + r.error, '#ff8a80');
-      cur.title = title; cur.text = ta.value.replace(/\r/g, '').trim();
-      localStorage.removeItem(K + 'text:' + title);
-      rebuildPick(scripts.indexOf(cur));
-      sstate('✅ Saved (' + r.words + ' words). Every device gets it on reload.', '#8f8');
-    });
-  });
   $('sdel').addEventListener('click', function () {
     if (!cur || !window.confirm('Delete "' + cur.title + '"?')) return;
     var pin = getPin(); if (!pin) return;
@@ -281,7 +256,7 @@ window.onerror = function (m, src, line) { var p = document.getElementById('rsta
       pick.value = sel; show(sel);
       var real = scripts.filter(function (s) { return s.text && s.title !== 'No scripts yet'; }).length;
       $('loadinfo').textContent = loadErr.length ? '⚠ Could not load scripts: ' + loadErr.join(', ')
-        : real ? '✅ ' + real + ' script' + (real > 1 ? 's' : '') + ' loaded' : 'No scripts saved yet: tap ＋ New or ✍️ New script from an Amazon link';
+        : real ? '✅ ' + real + ' script' + (real > 1 ? 's' : '') + ' loaded' : 'No scripts saved yet: use ✍️ New script from an Amazon link';
       $('loadinfo').style.color = loadErr.length ? '#ff8a80' : '#8c8';
     });
   pick.addEventListener('change', function () { show(+pick.value); });

@@ -73,7 +73,7 @@ Here's how I built it.
 | `/clear` | Removes all |
 | Amazon link + the product's "About this item" text (one message) | **Writes the script for you** (Claude API, `claude-opus-5-5`, effort low, about 1-2 cents) and adds it, titled with the product name. Link alone is refused: the Worker never opens Amazon pages, it writes only from the pasted text, so it can't invent specs. Needs the Worker secret `ANTHROPIC_API_KEY` |
 
-**Page buttons (Jay doesn't use Telegram, 2026-12-23):** next to the Video menu, **＋ New** (empty script, asks a title), **💾 Save to site** (`POST /tele/save` {pin,title,text}; same title replaces; then every device gets it), **🗑 Delete** (`{pin, delete}`). Same `WRITE_PIN`, asked once per device. Edits typed on a device stay on that device until Save to site.
+**Page buttons (Jay doesn't use Telegram, 2026-12-23):** next to the Video menu only **🗑 Delete** (`POST /tele/save` `{pin, delete}`); scripts are added with the Amazon-link writer. Jay removed ＋ New / 💾 Save to site the same day ("we already adding with script"); `/tele/save` still accepts `{pin,title,text}` if they're ever wanted back. Same `WRITE_PIN`, asked once per device. Edits typed on a device stay on that device.
 
 **PC one-click:** the Chrome extension `clips_channel\page_saver_ext` → **🎬 Make teleprompter script** on an Amazon product page Jay has open (reads title, "About this item", description; posts to `/tele/write`).
 
