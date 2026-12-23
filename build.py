@@ -318,7 +318,7 @@ def links_page(store_walmart, newest=4):
     buttons.append(btn("https://www.amazon.com/shop/jaysmarti?tag=jaysmartibio-20", "My Amazon Storefront", "Amazon storefront"))
     if store_walmart:
         buttons.append(btn(store_walmart, "My Walmart picks", "Walmart"))
-    buttons.append(btn("https://www.instagram.com/jaysmarti/", "🪵 My woodworking", "woodworking IG"))
+    buttons.append(btn("/?cat=Handmade", "🪵 Handmade by me: walnut boards", "handmade", ext=False))
     # Most-watched products (YouTube views, long video + Shorts) from top.json, written by
     # clips_channel\yt_stats.py --top-products. Falls back to the newest if that file is missing.
     top_file = ROOT / "top.json"

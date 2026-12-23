@@ -947,6 +947,9 @@
     });
   });
   q.addEventListener('input', apply);
+  // ?cat=Handmade (used by the /links "Handmade by me" button) opens with that chip selected.
+  var want = new URLSearchParams(location.search).get('cat');
+  document.querySelectorAll('.chip').forEach(function (b) { if (want && b.dataset.f === want) b.click(); });
   // Light / dark switch: remembers the choice; until then follows the phone/computer setting.
   document.getElementById('theme').addEventListener('click', function () {
     var root = document.documentElement, cur = root.dataset.theme ||
