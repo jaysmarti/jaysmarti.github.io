@@ -316,15 +316,22 @@ def links_page(store_walmart, newest=4):
     buttons = [btn("/?cat=Handmade", "🪵 Handmade by me", "handmade", ext=False)]
     buttons.append(btn("/", "Product review videos", "full site", ext=False))
     buttons.append(btn("https://www.amazon.com/shop/jaysmarti?tag=jaysmartibio-20", "🛒 My Amazon Storefront", "Amazon storefront"))
-    # Most-watched products (YouTube views, long video + Shorts) from top.json, written by
-    # clips_channel\yt_stats.py --top-products. Falls back to the newest if that file is missing.
-    top_file = ROOT / "top.json"
+    # Campaign products first (campaigns.json, Jay's order), then the most-watched (top.json, written by
+    # clips_channel\yt_stats.py --top-products), then the newest, until there are `newest` buttons.
     by_vid = {p["video"]: p for p in products if p.get("video")}
-    top = [by_vid[t["video"]] for t in (json.loads(top_file.read_text(encoding="utf-8"))["top"]
-                                        if top_file.exists() else []) if t["video"] in by_vid]
-    buttons.append('<p class="h">🔥 Most watched</p>' if top else '<p class="h">🆕 Newest videos</p>')
+    def ids(name, key):
+        f = ROOT / name
+        if not f.exists():
+            return []
+        d = json.loads(f.read_text(encoding="utf-8"))[key]
+        return [x["video"] if isinstance(x, dict) else x for x in d]
+    picks = []
+    for v in ids("campaigns.json", "videos") + ids("top.json", "top") + [p["video"] for p in new]:
+        if v in by_vid and by_vid[v] not in picks and "hearing" not in by_vid[v]["name"].lower():
+            picks.append(by_vid[v])
+    buttons.append('<p class="h">⭐ Top picks</p>')
     buttons += [btn(p["link"], e(p["name"]), p["name"], f'https://i.ytimg.com/vi/{p["video"]}/mqdefault.jpg')
-                for p in (top or new)]
+                for p in picks[:newest]]
     icon = lambda href, sym, name: (f'<a href="{href}" target="_blank" rel="noopener" aria-label="{name}" '
                                     f'data-goatcounter-click="Links: {name}"><svg viewBox="0 0 24 24"><use href="#{sym}"/></svg></a>')
     tpl_main = (ROOT / "index.template.html").read_text(encoding="utf-8")
