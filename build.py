@@ -34,7 +34,24 @@ def card(p):
     </article>"""
 
 
-mine = [{"cat": i.get("cat", "Woodworking")} for i in json.loads((ROOT / "shop.json").read_text(encoding="utf-8"))]
+PLANS = [{   # free PDF build plans: card in the "My woodwork" group + its own page at /plans/<id>
+    "id": "3d-cubes-cutting-board",
+    "name": "3D Cubes End Grain Cutting Board",
+    "short": "Free plan: 3D Cubes Cutting Board",
+    "pdf": "/plans/3d-cubes-end-grain-cutting-board-plan.pdf",
+    "photo": "/img/plans/3d-cubes-board.jpg",
+    "description": "Free 5-page PDF plan for a 3D cubes (tumbling block) end grain cutting board in walnut, mahogany and maple. "
+                   "About 14-3/4 x 11-7/16 x 1-3/8 in. Cut list, drawings and 8 steps.",
+    "inside": ["Lumber list from store-bought 1x8 boards, tools and supplies",
+               "Key numbers: every part size and how many to cut",
+               "8 steps with drawings: glue the sandwiches, slice at 60°, trim, panel, crosscut, turn every other strip, flatten, finish",
+               "Safety notes for the thin bevel cuts, plus care and finish (mineral oil and board butter)"],
+    "facts": [("Finished size", "About 14-3/4 x 11-7/16 x 1-3/8 in"), ("Wood", "Walnut, mahogany, hard maple"),
+              ("Skill", "Advanced"), ("Glue-ups", "3 (three nights)"), ("Format", "PDF, 5 pages, 3.8 MB")],
+    "credit": "Method: the sandwich technique shown by Kings Fine Woodworking on YouTube. The dimensions, drawings and text are my own.",
+}]
+
+mine = [{"cat": i.get("cat", "Woodworking")} for i in json.loads((ROOT / "shop.json").read_text(encoding="utf-8"))] + [{"cat": "Handmade"} for _ in PLANS]
 counted = products + mine  # my handmade items sit in the same grid, so they count in the chips and the search box
 chips = '<button class="chip on" data-f="all">All</button>' + "".join(
     f'<button class="chip" data-f="{c}">{LABEL[c]} <small>{sum(chip_cat(p["cat"]) == c for p in counted)}</small></button>'
@@ -291,8 +308,115 @@ def walmart_cards():
     return "\n".join(out), w["store"], len(w["items"])
 
 
+
+
+def plan_cards():
+    out = []
+    for pl in PLANS:
+        plan_page(pl)
+        page = f"plans/{pl['id']}"
+        q = e((pl["short"] + " " + pl["name"] + " free plan pdf cutting board 3d end grain").lower())
+        out.append(f"""    <article class="card mine" data-cat="Handmade" data-q="{q}">
+      <a class="mythumb" href="{page}"><img src="{e(pl['photo'])}" alt="{e(pl['name'])}, 3D render" loading="lazy" width="1064" height="848"></a>
+      <div class="body">
+        <h3 title="{e(pl['description'])}"><a class="itemlink" href="{page}">{e(pl['short'])}</a></h3>
+        <a class="buy mybuy" href="{page}" title="Free PDF download" aria-label="Get the free plan: {e(pl['name'])}" data-goatcounter-click="Open plan page: {e(pl['name'])}" data-goatcounter-title="card button"><img src="img/logo-48.png" alt="" width="22" height="22"><span>Free</span></a>
+      </div>
+    </article>""")
+    return "\n".join(out)
+
+
+def plan_page(pl):
+    inside = "".join(f"<li>{e(x)}</li>" for x in pl["inside"])
+    facts = "".join(f"<tr><th>{e(k)}</th><td>{e(v)}</td></tr>" for k, v in pl["facts"])
+    url = f"https://jaysmarti.com/plans/{pl['id']}"
+    page = f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free plan: {e(pl['name'])} · Jay Smarti</title>
+<meta name="description" content="{e(pl['description'])}">
+<meta property="og:title" content="Free plan: {e(pl['name'])}">
+<meta property="og:description" content="{e(pl['description'])}">
+<meta property="og:image" content="https://jaysmarti.com{pl['photo']}">
+<link rel="canonical" href="{url}">
+<link rel="icon" type="image/png" sizes="48x48" href="/img/logo-48.png">
+<script>try {{ var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; }} catch (e) {{}}</script>
+<style>
+  :root {{ --bg: #e9e0d4; --card: #f4ede4; --text: #2b241e; --muted: #6f6357; --accent: #8b2f3a; --ring: #d8ccbd;
+          --shadow: 0 2px 10px rgba(60, 40, 20, .10); --stage: #f6f3ef; }}
+  @media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ --bg: #1f1a16; --card: #2c2520; --text: #f1e9e0;
+          --muted: #b3a597; --accent: #e0909a; --ring: #3d342d; --shadow: 0 2px 10px rgba(0, 0, 0, .35); --stage: #2a2420; }} }}
+  :root[data-theme="dark"] {{ --bg: #1f1a16; --card: #2c2520; --text: #f1e9e0; --muted: #b3a597; --accent: #e0909a;
+          --ring: #3d342d; --shadow: 0 2px 10px rgba(0, 0, 0, .35); --stage: #2a2420; }}
+  * {{ box-sizing: border-box; }}
+  body {{ margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.5; }}
+  main {{ max-width: 1840px; margin: 0 auto; padding: 10px 24px 30px; }}
+  @media (max-width: 600px) {{ main {{ padding: 8px 12px 24px; }} }}
+  .back {{ display: inline-block; color: var(--muted); text-decoration: none; font-size: .9rem; padding: 8px 0 12px; }}
+  .back:hover {{ color: var(--text); }}
+  .wrap {{ display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); gap: 24px; align-items: start; }}
+  .wrap > div {{ min-width: 0; }}
+  @media (max-width: 820px) {{ .wrap {{ grid-template-columns: minmax(0, 1fr); }} }}
+  figure {{ margin: 0; }}
+  .stage {{ width: 100%; background: var(--stage); border-radius: 12px; overflow: hidden; }}
+  .stage img {{ width: 100%; height: auto; display: block; }}
+  figcaption {{ color: var(--muted); font-size: .8rem; text-align: center; padding: 6px 0 0; }}
+  .info {{ position: sticky; top: 14px; background: var(--card); border: 1px solid var(--ring); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }}
+  @media (max-width: 820px) {{ .info {{ position: static; }} }}
+  .cat {{ font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }}
+  h1 {{ font-size: 1.35rem; margin: 4px 0 6px; line-height: 1.25; }}
+  .free {{ font-size: 1.6rem; font-weight: 800; margin: 0 0 12px; }}
+  .bigbuy {{ display: flex; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(#2e9a4f, #1f7a3a);
+            color: #fff; font-weight: 800; font-size: 1.05rem; text-decoration: none; border-radius: 999px; padding: 12px 18px; min-height: 52px; }}
+  .bigbuy img {{ border-radius: 50%; background: #fff; }}
+  .bigbuy:hover {{ filter: brightness(1.06); }}
+  .note {{ text-align: center; color: var(--muted); font-size: .78rem; margin: 8px 0 0; }}
+  h2 {{ font-size: 1rem; margin: 18px 0 6px; }}
+  ul {{ margin: 0; padding-left: 20px; }} li {{ margin: 3px 0; }}
+  table {{ border-collapse: collapse; width: 100%; font-size: .92rem; }}
+  th, td {{ text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--ring); vertical-align: top; }}
+  th {{ width: 32%; color: var(--muted); font-weight: 600; }}
+  p {{ margin: 0 0 8px; }}
+  a {{ color: var(--accent); }}
+  .small {{ color: var(--muted); font-size: .85rem; }}
+  footer {{ text-align: center; color: var(--muted); font-size: .76rem; padding: 0 16px 30px; }}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/?cat=Handmade">&larr; My woodwork</a>
+  <div class="wrap">
+    <div>
+      <figure class="stage"><img src="{pl['photo']}" alt="{e(pl['name'])}, 3D render" width="1064" height="848"></figure>
+      <figcaption>3D render of the finished board</figcaption>
+    </div>
+    <div class="info">
+      <span class="cat">Free build plan by Jay</span>
+      <h1>{e(pl['name'])}</h1>
+      <p class="free">Free</p>
+      <a class="bigbuy" href="{pl['pdf']}" download data-goatcounter-click="Plan download: {e(pl['name'])}" data-goatcounter-title="plan page"><img src="/img/logo-48.png" alt="" width="28" height="28">Download the free PDF</a>
+      <p class="note">No sign-up. PDF, opens on any phone or computer.</p>
+      <h2>What's inside</h2><ul>{inside}</ul>
+      <h2>Details</h2><table>{facts}</table>
+      <h2>Made one?</h2><p>Tag <a href="https://www.instagram.com/jaysmarti/" target="_blank" rel="noopener">@jaysmarti</a>, I'd love to see it.</p>
+      <p class="small">{e(pl['credit'])} Personal use; please don't resell the plan.</p>
+    </div>
+  </div>
+</main>
+<footer>Plans and woodwork by Jay, Charlotte, NC. <a href="/">jaysmarti.com</a></footer>
+<script data-goatcounter="https://jaysmarti.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
+"""
+    (ROOT / "plans").mkdir(exist_ok=True)
+    (ROOT / "plans" / f"{pl['id']}.html").write_text(page, encoding="utf-8")
+
+
 wm_cards, wm_store, wm_n = walmart_cards()
 for_sale, sold_cards = my_cards()
+for_sale = plan_cards() + ("\n" + for_sale if for_sale else "")   # free plans first in "My woodwork"
 tpl = (ROOT / "index.template.html").read_text(encoding="utf-8")
 out = tpl.replace("{{COUNT}}", str(len(counted))).replace("{{CHIPS}}", chips).replace(
     "{{CARDS}}", "\n".join(card(p) for p in products)).replace("{{MY_CARDS}}", for_sale).replace("{{SOLD_CARDS}}", sold_cards).replace(
